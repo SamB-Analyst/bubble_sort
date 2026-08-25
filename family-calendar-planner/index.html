@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Family Key Dates Planner</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #e2e5ea;
+    --text: #1c1f26;
+    --muted: #6b7280;
+    --accent: #3b6fe0;
+    --accent-hover: #2f59ba;
+    --danger: #d64545;
+    --danger-bg: #fdeaea;
+    --warn: #b8790a;
+    --warn-bg: #fdf3e0;
+    --ok-bg: #eef1f5;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { margin-bottom: 20px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .form-grid .full { grid-column: 1 / -1; }
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  textarea { resize: vertical; min-height: 42px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  button {
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 7px 12px;
+    color: var(--text);
+  }
+  button:hover { background: #f0f2f5; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-danger { color: var(--danger); }
+  .btn-danger:hover { background: var(--danger-bg); }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .toolbar input[type="search"] { flex: 1 1 200px; }
+  .toolbar select { flex: 0 0 auto; width: auto; }
+  .toggle-label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
+  .toggle-label input { width: auto; }
+
+  .summary-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat {
+    flex: 1 1 140px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .stat.alert { background: var(--warn-bg); border-color: #f0dcae; }
+  .stat .num { font-size: 1.4rem; font-weight: 700; }
+  .stat .label { font-size: 0.78rem; color: var(--muted); }
+  .stat.alert .num { color: var(--warn); }
+
+  .event-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .event-main { flex: 1; min-width: 0; }
+  .event-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .event-title { font-weight: 700; font-size: 1rem; }
+  .badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .badge.type { background: #e8edfb; color: var(--accent-hover); }
+  .event-date { font-size: 0.85rem; color: var(--text); margin-top: 4px; }
+  .event-date .countdown { font-weight: 600; }
+  .countdown.soon { color: var(--warn); }
+  .countdown.past { color: var(--muted); }
+  .countdown.today { color: var(--danger); }
+  .event-notes { font-size: 0.83rem; color: var(--muted); margin-top: 6px; white-space: pre-wrap; }
+  .event-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .event-actions button { white-space: nowrap; }
+
+  .empty-state { text-align: center; color: var(--muted); padding: 40px 20px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 24px; }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Family Key Dates Planner</h1>
+    <p class="subtitle">Track summer camp and activity sign-up windows, see what's coming up, and add any date to your calendar app.</p>
+  </header>
+
+  <div class="summary-bar" id="summaryBar"></div>
+
+  <div class="card">
+    <h2 style="margin-top:0; font-size:1rem;" id="formTitle">Add a key date</h2>
+    <form id="eventForm">
+      <input type="hidden" id="eventId" />
+      <div class="form-grid">
+        <div class="full">
+          <label for="title">Camp / activity name</label>
+          <input type="text" id="title" placeholder="e.g. Riverside Day Camp – Week 3" required />
+        </div>
+        <div>
+          <label for="category">Category</label>
+          <select id="category">
+            <option>Summer Camp</option>
+            <option>After-School Activity</option>
+            <option>Sports</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="dateType">What is this date?</label>
+          <select id="dateType">
+            <option>Registration Opens</option>
+            <option>Registration Deadline</option>
+            <option>Activity Start</option>
+            <option>Activity End</option>
+            <option>Payment Due</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="date">Date</label>
+          <input type="date" id="date" required />
+        </div>
+        <div>
+          <label for="time">Time (optional)</label>
+          <input type="time" id="time" />
+        </div>
+        <div>
+          <label for="reminder">Remind me (days before)</label>
+          <input type="number" id="reminder" min="0" max="60" value="3" />
+        </div>
+        <div class="full">
+          <label for="notes">Notes (link, cost, child's name, etc.)</label>
+          <textarea id="notes" placeholder="Optional details..."></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="cancelEdit" style="display:none;">Cancel</button>
+        <button type="submit" class="btn-primary" id="submitBtn">Add date</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toolbar">
+    <input type="search" id="searchBox" placeholder="Search by name or notes..." />
+    <select id="filterCategory">
+      <option value="">All categories</option>
+      <option>Summer Camp</option>
+      <option>After-School Activity</option>
+      <option>Sports</option>
+      <option>Other</option>
+    </select>
+    <label class="toggle-label">
+      <input type="checkbox" id="upcomingOnly" checked />
+      Upcoming only
+    </label>
+    <button id="exportAllBtn">⬇ Export all to .ics</button>
+  </div>
+
+  <div id="eventList"></div>
+
+  <footer>Data is stored only in this browser (localStorage) — nothing is sent anywhere. Export events to your real calendar so reminders work everywhere.</footer>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'familyCalendarEvents';
+  const form = document.getElementById('eventForm');
+  const listEl = document.getElementById('eventList');
+  const summaryBar = document.getElementById('summaryBar');
+  const searchBox = document.getElementById('searchBox');
+  const filterCategory = document.getElementById('filterCategory');
+  const upcomingOnly = document.getElementById('upcomingOnly');
+  const cancelEditBtn = document.getElementById('cancelEdit');
+  const submitBtn = document.getElementById('submitBtn');
+  const formTitle = document.getElementById('formTitle');
+
+  function loadEvents() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveEvents(events) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    } catch (e) {
+      alert('Could not save to this browser\'s storage. Your changes may not persist.');
+    }
+  }
+
+  let events = loadEvents();
+
+  function uid() {
+    return 'ev_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function todayStr() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function daysUntil(dateStr) {
+    const target = new Date(dateStr + 'T00:00:00');
+    const today = todayStr();
+    return Math.round((target - today) / 86400000);
+  }
+
+  function formatDate(dateStr, timeStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const opts = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+    let out = d.toLocaleDateString(undefined, opts);
+    if (timeStr) {
+      const [h, m] = timeStr.split(':');
+      const dt = new Date();
+      dt.setHours(+h, +m);
+      out += ' at ' + dt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    }
+    return out;
+  }
+
+  function countdownLabel(dateStr) {
+    const n = daysUntil(dateStr);
+    if (n === 0) return { text: 'Today', cls: 'today' };
+    if (n === 1) return { text: 'Tomorrow', cls: 'soon' };
+    if (n > 1 && n <= 14) return { text: 'In ' + n + ' days', cls: 'soon' };
+    if (n > 14) return { text: 'In ' + n + ' days', cls: '' };
+    return { text: Math.abs(n) + ' day' + (Math.abs(n) === 1 ? '' : 's') + ' ago', cls: 'past' };
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+
+  // --- iCalendar export ---
+  function icsEscape(str) {
+    return (str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function toIcsDate(dateStr, timeStr) {
+    const [y, m, d] = dateStr.split('-');
+    if (timeStr) {
+      const [h, mi] = timeStr.split(':');
+      return `${y}${m}${d}T${pad(+h)}${pad(+mi)}00`;
+    }
+    return null;
+  }
+
+  function eventToVEvent(ev) {
+    const dtstamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const summary = icsEscape(`${ev.title} — ${ev.dateType}`);
+    const desc = icsEscape([ev.category, ev.notes].filter(Boolean).join(' | '));
+    let dtLines;
+    if (ev.time) {
+      const dt = toIcsDate(ev.date, ev.time);
+      dtLines = `DTSTART:${dt}`;
+    } else {
+      const [y, m, d] = ev.date.split('-');
+      const dateOnly = `${y}${m}${d}`;
+      const next = new Date(ev.date + 'T00:00:00');
+      next.setDate(next.getDate() + 1);
+      const nextStr = `${next.getFullYear()}${pad(next.getMonth() + 1)}${pad(next.getDate())}`;
+      dtLines = `DTSTART;VALUE=DATE:${dateOnly}\r\nDTEND;VALUE=DATE:${nextStr}`;
+    }
+    let alarm = '';
+    const reminderDays = parseInt(ev.reminder, 10);
+    if (!isNaN(reminderDays) && reminderDays >= 0) {
+      alarm = `BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${summary}\r\nTRIGGER:-P${reminderDays}D\r\nEND:VALARM\r\n`;
+    }
+    return `BEGIN:VEVENT\r\nUID:${ev.id}@family-calendar-planner\r\nDTSTAMP:${dtstamp}\r\n${dtLines}\r\nSUMMARY:${summary}\r\nDESCRIPTION:${desc}\r\n${alarm}END:VEVENT\r\n`;
+  }
+
+  function downloadIcs(filename, vevents) {
+    const body = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Family Key Dates Planner//EN\r\nCALSCALE:GREGORIAN\r\n${vevents.join('')}END:VCALENDAR\r\n`;
+    const blob = new Blob([body], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportSingle(ev) {
+    const safe = ev.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+    downloadIcs(`${safe || 'event'}.ics`, [eventToVEvent(ev)]);
+  }
+
+  function exportAll(list) {
+    if (!list.length) { alert('No events to export with the current filters.'); return; }
+    downloadIcs('family-key-dates.ics', list.map(eventToVEvent));
+  }
+
+  // --- rendering ---
+  function getFiltered() {
+    const q = searchBox.value.trim().toLowerCase();
+    const cat = filterCategory.value;
+    const onlyUpcoming = upcomingOnly.checked;
+    return events
+      .filter(ev => {
+        if (cat && ev.category !== cat) return false;
+        if (q && !(ev.title.toLowerCase().includes(q) || (ev.notes || '').toLowerCase().includes(q))) return false;
+        if (onlyUpcoming && daysUntil(ev.date) < 0) return false;
+        return true;
+      })
+      .sort((a, b) => (a.date + (a.time || '00:00')).localeCompare(b.date + (b.time || '00:00')));
+  }
+
+  function renderSummary() {
+    const upcoming14 = events.filter(ev => { const n = daysUntil(ev.date); return n >= 0 && n <= 14; }).length;
+    const deadlines14 = events.filter(ev => {
+      const n = daysUntil(ev.date);
+      return n >= 0 && n <= 14 && /deadline|due/i.test(ev.dateType);
+    }).length;
+    const total = events.length;
+    summaryBar.innerHTML = `
+      <div class="stat"><div class="num">${total}</div><div class="label">Total key dates saved</div></div>
+      <div class="stat ${upcoming14 ? 'alert' : ''}"><div class="num">${upcoming14}</div><div class="label">Coming up in next 14 days</div></div>
+      <div class="stat ${deadlines14 ? 'alert' : ''}"><div class="num">${deadlines14}</div><div class="label">Deadlines in next 14 days</div></div>
+    `;
+  }
+
+  function render() {
+    renderSummary();
+    const filtered = getFiltered();
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="card empty-state">No dates match your filters yet.<br>Add a camp or activity date above to get started.</div>`;
+      return;
+    }
+    listEl.innerHTML = filtered.map(ev => {
+      const cd = countdownLabel(ev.date);
+      return `
+        <div class="card event-card" data-id="${ev.id}">
+          <div class="event-main">
+            <div class="event-title-row">
+              <span class="event-title">${escapeHtml(ev.title)}</span>
+              <span class="badge">${escapeHtml(ev.category)}</span>
+              <span class="badge type">${escapeHtml(ev.dateType)}</span>
+            </div>
+            <div class="event-date">${formatDate(ev.date, ev.time)} &middot; <span class="countdown ${cd.cls}">${cd.text}</span></div>
+            ${ev.notes ? `<div class="event-notes">${escapeHtml(ev.notes)}</div>` : ''}
+          </div>
+          <div class="event-actions">
+            <button class="add-cal-btn" data-id="${ev.id}">⬇ Add to calendar</button>
+            <button class="edit-btn" data-id="${ev.id}">Edit</button>
+            <button class="btn-danger delete-btn" data-id="${ev.id}">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- form handling ---
+  function resetForm() {
+    form.reset();
+    document.getElementById('eventId').value = '';
+    document.getElementById('reminder').value = 3;
+    formTitle.textContent = 'Add a key date';
+    submitBtn.textContent = 'Add date';
+    cancelEditBtn.style.display = 'none';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const id = document.getElementById('eventId').value;
+    const ev = {
+      id: id || uid(),
+      title: document.getElementById('title').value.trim(),
+      category: document.getElementById('category').value,
+      dateType: document.getElementById('dateType').value,
+      date: document.getElementById('date').value,
+      time: document.getElementById('time').value,
+      reminder: document.getElementById('reminder').value,
+      notes: document.getElementById('notes').value.trim(),
+    };
+    if (!ev.title || !ev.date) return;
+    if (id) {
+      events = events.map(e2 => (e2.id === id ? ev : e2));
+    } else {
+      events.push(ev);
+    }
+    saveEvents(events);
+    resetForm();
+    render();
+  });
+
+  cancelEditBtn.addEventListener('click', resetForm);
+
+  function startEdit(id) {
+    const ev = events.find(e => e.id === id);
+    if (!ev) return;
+    document.getElementById('eventId').value = ev.id;
+    document.getElementById('title').value = ev.title;
+    document.getElementById('category').value = ev.category;
+    document.getElementById('dateType').value = ev.dateType;
+    document.getElementById('date').value = ev.date;
+    document.getElementById('time').value = ev.time || '';
+    document.getElementById('reminder').value = ev.reminder;
+    document.getElementById('notes').value = ev.notes || '';
+    formTitle.textContent = 'Edit key date';
+    submitBtn.textContent = 'Save changes';
+    cancelEditBtn.style.display = 'inline-block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  listEl.addEventListener('click', function (e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (btn.classList.contains('delete-btn')) {
+      if (confirm('Delete this date?')) {
+        events = events.filter(ev => ev.id !== id);
+        saveEvents(events);
+        render();
+      }
+    } else if (btn.classList.contains('edit-btn')) {
+      startEdit(id);
+    } else if (btn.classList.contains('add-cal-btn')) {
+      const ev = events.find(ev => ev.id === id);
+      if (ev) exportSingle(ev);
+    }
+  });
+
+  document.getElementById('exportAllBtn').addEventListener('click', function () {
+    exportAll(getFiltered());
+  });
+
+  searchBox.addEventListener('input', render);
+  filterCategory.addEventListener('change', render);
+  upcomingOnly.addEventListener('change', render);
+
+  render();
+})();
+</script>
+</body>
+</html>
