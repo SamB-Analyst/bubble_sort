@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff4e2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capy">
+<title>Mein Capybara</title>
+<link rel="icon" id="favicon" href="data:,">
+<link rel="apple-touch-icon" id="touchicon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff4e2; --ink:#3b2a1e; --soft:#8a6a52; --card:#fff;
+  --accent:#ff8a3d; --accent-dark:#c9621f; --teal:#2fb39a; --teal-dark:#21806e;
+  --mic:#ff5d5d; --mic-dark:#c23b3b; --shadow:0 4px 0 rgba(59,42,30,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
+body{font-family:'Fredoka','Baloo 2','Trebuchet MS',system-ui,sans-serif;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.5}
+#app{max-width:600px;margin:0 auto}
+.screen{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;
+  padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 16px)}
+.topbar{display:flex;align-items:center;gap:10px;min-height:46px;margin-bottom:10px}
+.logo{font-weight:600;font-size:1.1rem;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+  background:#fff;box-shadow:var(--shadow);-webkit-touch-callout:none;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.iconbtn{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:#fff;box-shadow:var(--shadow);font-size:1.25rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+h1,h2{margin:.2em 0;font-weight:600}
+
+/* ---------- stage & scenes ---------- */
+.stage{position:relative;border-radius:28px;overflow:hidden;height:42vh;height:42dvh;min-height:230px;max-height:380px;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.06);flex:0 0 auto}
+.scene-street{background:linear-gradient(#aee0ff 0 60%,#9bd67e 60%)}
+.scene-market{background:linear-gradient(#ffe3a8 0 60%,#e9bb8b 60%)}
+.scene-house{background:linear-gradient(#ffe7cc 0 64%,#d6a574 64%)}
+.scene-night{background:linear-gradient(#1f2a55 0 62%,#2e4836 62%)}
+.scene-pond{background:linear-gradient(#bfe8ff 0 52%,#6cc3e8 52%)}
+.scene-park{background:linear-gradient(#bfe6ff 0 60%,#86cf6a 60%)}
+.scene-bath{background:
+  linear-gradient(rgba(255,255,255,.55) 2px,transparent 2px) 0 0/40px 40px,
+  linear-gradient(90deg,rgba(255,255,255,.55) 2px,transparent 2px) 0 0/40px 40px,
+  linear-gradient(#cdeeea 0 64%,#8fcfc6 64%)}
+.prop{position:absolute;font-size:2.4rem;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.12));animation:pop .45s both}
+.p-l{left:4%;bottom:7%;font-size:3.4rem}.p-r{right:4%;bottom:7%;font-size:3.4rem}
+.p-l2{left:17%;bottom:3%}.p-r2{right:16%;bottom:4%}
+.p-sky1{left:7%;top:8%}.p-sky2{right:9%;top:11%}.p-sky3{left:46%;top:5%}
+.stage .capy{position:absolute;left:50%;bottom:1%;width:min(60%,290px);transform:translateX(-50%);transition:left .4s}
+.stage.has-pic .capy{left:34%}
+.held{position:absolute;right:4%;top:7%;width:38%;background:#fff;padding:6px 6px 14px;border-radius:4px;
+  box-shadow:0 4px 12px rgba(0,0,0,.22);transform:rotate(4deg);animation:pop .4s}
+.wall{position:absolute;left:0;right:0;top:6%;display:flex;justify-content:space-between;padding:0 5%;pointer-events:none}
+.wall .frame{height:32%;max-height:96px;min-height:56px;background:#fff;padding:4px 4px 10px;border-radius:3px;
+  box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.wall .frame.house{border:4px solid #b07a4a;padding:3px;transform:rotate(-3deg)}
+.wall .gifts{display:flex;gap:6px}.wall .gift:nth-child(odd){transform:rotate(4deg)}.wall .gift:nth-child(even){transform:rotate(-4deg)}
+
+/* ---------- capybara ---------- */
+.capy{position:relative}
+.capy svg{width:100%;height:auto;display:block;overflow:visible}
+.capy .f{display:none}
+.capy[data-e=open] .e-open,.capy[data-e=happy] .e-happy,.capy[data-e=closed] .e-closed,.capy[data-e=wide] .e-wide,
+.capy[data-m=smile] .m-smile,.capy[data-m=o] .m-o,.capy[data-m=wobble] .m-wobble,
+.capy[data-b=up] .b-up,.capy[data-b=worried] .b-worried,.capy[data-b=confused] .b-confused{display:inline}
+.capy.talking .m-smile,.capy.talking .m-o,.capy.talking .m-wobble{display:none!important}
+.capy.talking .m-talk{display:inline}
+.m-talk{animation:talk .2s infinite alternate;transform-box:fill-box;transform-origin:center}
+.capy .head{transform-box:view-box;transform-origin:120px 150px;transition:transform .4s}
+.capy[data-mood=confused] .head{transform:rotate(-9deg)}
+.capy[data-mood=worried] .head{transform:rotate(4deg)}
+.capy .bodyg{transform-box:view-box;transform-origin:120px 206px;animation:breathe 3s ease-in-out infinite}
+.capy[data-mood=happy] svg{animation:bounce .55s ease-out 2}
+.capy.talking svg{animation:bob .32s ease-in-out infinite alternate}
+.capy .ear{transform-box:fill-box;transform-origin:50% 90%}
+.capy[data-mood=listening] .ear{animation:wiggle .45s ease-in-out infinite alternate}
+.capy[data-mood=listening] .ear-r{animation-delay:.2s}
+.qmark,.zzz{position:absolute;display:none;font-weight:700;pointer-events:none}
+.qmark{right:4%;top:6%;font-size:2.6rem;color:#7a5af5;animation:float 1s ease-in-out infinite alternate}
+.zzz{right:8%;top:4%;font-size:1.8rem;color:#7a8bd6;animation:float 1.6s ease-in-out infinite alternate}
+.capy[data-mood=confused] .qmark,.capy[data-mood=sleepy] .zzz{display:block}
+.headprops{position:absolute;left:50%;transform:translate(-50%,-75%);font-size:2.6rem;pointer-events:none}
+.headprops span{display:inline-block;animation:drop .5s both}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1.1)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}70%{transform:translateY(2px)}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
+@keyframes wiggle{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ---------- bubble & controls ---------- */
+.bubble{position:relative;margin:16px 0 12px;background:#fff;border-radius:22px;padding:14px 56px 14px 18px;
+  font-size:1.35rem;line-height:1.35;box-shadow:var(--shadow);min-height:64px}
+.bubble:before{content:'';position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  border:12px solid transparent;border-top:0;border-bottom-color:#fff}
+.bubble b{color:#d9622b;font-weight:600}
+.bubble .replay{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;
+  background:#fff4e2;font-size:1.2rem}
+.controls{display:flex;flex-direction:column;align-items:center;gap:12px;flex:1}
+.go{background:var(--accent);color:#fff;font-size:1.35rem;font-weight:600;padding:14px 34px;border-radius:999px;box-shadow:0 5px 0 var(--accent-dark)}
+.go:active,.soft:active,.mic:active,.tile:active,.chip:active,.opt:active{transform:translateY(3px)}
+.soft{background:#fff;font-size:1.1rem;padding:10px 18px;border-radius:999px;box-shadow:var(--shadow)}
+.mic{width:112px;height:112px;border-radius:50%;background:var(--mic);color:#fff;font-size:3rem;box-shadow:0 6px 0 var(--mic-dark)}
+.mic.rec{background:#ff3b3b;animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,59,.55),0 6px 0 var(--mic-dark)}100%{box-shadow:0 0 0 28px rgba(255,59,59,0),0 6px 0 var(--mic-dark)}}
+.mic-label{color:var(--soft);font-size:1.05rem;text-align:center;min-height:1.4em}
+.hints{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:#fff;border-radius:999px;padding:9px 15px;box-shadow:var(--shadow);font-size:1.1rem}
+.chip:before{content:'🔊 ';font-size:.85em}
+.nameinput{font:inherit;font-size:1.6rem;text-align:center;width:min(100%,340px);padding:12px 16px;border-radius:18px;
+  border:3px solid #f1d7b8;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.nameinput:focus{outline:none;border-color:var(--accent)}
+.shake{animation:shake .3s 2}
+.trail{flex:1;height:14px;background:#fff;border-radius:999px;box-shadow:var(--shadow);position:relative}
+.trail-fill{position:absolute;left:0;top:0;bottom:0;background:#ffd49e;border-radius:999px;transition:width .5s;width:0}
+.trail-paw{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:1.2rem;transition:left .5s;left:0}
+.mission{background:#fffbe9;border:3px dashed #e6b84f;border-radius:20px;padding:14px 16px;text-align:center;width:100%}
+.mission .m-head{font-weight:700;font-size:1.2rem}
+.mission .m-phrase{font-size:1.45rem;color:#b5531c;margin:8px 0}
+
+/* ---------- home ---------- */
+.home-main{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.card-main{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border-radius:24px;padding:14px 18px;
+  box-shadow:var(--shadow);font-size:1.15rem;width:100%}
+.card-main .em{font-size:2.4rem}
+.card-main .play{margin-left:auto;background:var(--accent);color:#fff;width:54px;height:54px;flex:0 0 54px;border-radius:50%;
+  display:grid;place-items:center;font-size:1.5rem;box-shadow:0 4px 0 var(--accent-dark)}
+.card-main small{color:var(--soft)}
+.card-main.mission-card{background:#fffbe9;border:3px dashed #e6b84f}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:#fff;border-radius:20px;padding:10px 4px;box-shadow:var(--shadow);font-size:.9rem;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+.tile span{font-size:1.9rem}
+
+/* ---------- lists ---------- */
+.list{display:flex;flex-direction:column;gap:10px}
+.day{color:var(--soft);font-weight:600;margin:12px 4px 0}
+.entry{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:10px 12px;box-shadow:var(--shadow)}
+.entry .q{flex:1;font-size:1.05rem}
+.entry img{width:72px;height:54px;object-fit:cover;border-radius:8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.entry .pic-only{width:100%;height:auto;max-height:220px;object-fit:contain}
+.playbtn{width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:var(--teal);color:#fff;font-size:1.3rem;box-shadow:0 4px 0 var(--teal-dark)}
+.ep-card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 14px;box-shadow:var(--shadow);text-align:left;width:100%;font-size:1.1rem}
+.ep-card .em{font-size:2rem}
+.ep-card.locked{opacity:.6}
+.ep-card .state{margin-left:auto;font-size:1.4rem}
+.empty{color:var(--soft);text-align:center;padding:30px 10px;font-size:1.15rem}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:flex;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 16px)}
+.overlay > *{width:100%;max-width:600px}
+.d-stage{height:30vh;height:30dvh;min-height:200px}
+.d-stage .capy{width:min(54%,240px)}
+.tabs{display:flex;gap:6px;margin:12px 0 8px}
+.tabs button{flex:1;padding:10px 4px;border-radius:16px;background:#fff;box-shadow:var(--shadow);font-size:1rem}
+.tabs button.sel{background:var(--accent);color:#fff}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.opt{background:#fff;border-radius:18px;padding:8px 2px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.85rem;line-height:1.1}
+.opt .big{font-size:1.9rem}
+.opt.sel{outline:4px solid var(--accent);outline-offset:-2px}
+.sw{width:42px;height:42px;border-radius:50%;border:3px solid rgba(0,0,0,.08)}
+.sublabel{font-weight:600;color:var(--soft);margin:6px 2px}
+.colors-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.colors-row button{width:40px;height:40px;border-radius:50%;box-shadow:var(--shadow);border:3px solid #fff}
+.colors-row button.sel{outline:4px solid var(--accent)}
+.dr-top{text-align:center;font-size:1.3rem;margin-bottom:8px}
+.dr-top b{color:#d9622b}
+.dr-canvas-wrap{display:flex;justify-content:center}
+canvas.paper{background:#fff;border-radius:18px;box-shadow:0 4px 0 rgba(59,42,30,.14);touch-action:none;display:block}
+.tools{display:flex;flex-direction:column;gap:10px;align-items:center;margin:12px 0}
+.tools .pal{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.tools .pal button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:var(--shadow)}
+.tools .pal button.sel{outline:4px solid var(--ink)}
+.tools .t2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tools .t2 button{min-width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:var(--shadow);font-size:1.2rem;display:grid;place-items:center}
+.tools .t2 button.sel{outline:3px solid var(--ink)}
+.dot{display:block;border-radius:50%;background:var(--ink)}
+.confetti{position:absolute;top:-10%;font-size:1.6rem;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(130vh) rotate(360deg)}}
+.end-text{text-align:center;font-size:1.25rem}
+.end-text .teaser{color:var(--soft)}
+
+/* ---------- parent page ---------- */
+.parent{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f4f1;color:#222;-webkit-user-select:text;user-select:text;font-size:15px}
+.parent h1{font-size:1.4rem}.parent h2{font-size:1.1rem;margin:0 0 8px}
+.parent section{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.parent .muted{color:#777;font-size:.9em}
+.parent .prow{border-top:1px solid #eee;padding:10px 0;display:flex;flex-direction:column;gap:6px}
+.parent audio{width:100%;height:40px}
+.parent button,.parent .btn{background:#eee;border-radius:8px;padding:7px 12px;font-size:.95rem;color:#222;text-decoration:none;display:inline-block}
+.parent button.primary{background:#2f6fde;color:#fff}
+.parent button.danger{background:#fde4e4;color:#a31515}
+.parent label{display:block;margin:8px 0}
+.parent input[type=text],.parent select,.parent textarea{font:inherit;width:100%;padding:8px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#222}
+.parent textarea{min-height:180px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.parent .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.parent .grid figure{margin:0;font-size:.8rem}
+.parent .grid img{width:100%;border-radius:8px;border:1px solid #ddd;background:#fff}
+.parent table{width:100%;border-collapse:collapse}.parent td{border-top:1px solid #eee;padding:6px 4px;vertical-align:top}
+.parent .tag{background:#fff1c9;border-radius:6px;padding:1px 6px;font-size:.8em}
+.parent .acts{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:380px){.tile{font-size:.8rem}.tile span{font-size:1.6rem}.bubble{font-size:1.2rem}.opts{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   EPISODES  —  edit or add here (or paste new ones in the parent page)
+   ---------------------------------------------------------------------
+   Each episode: { id, title, emoji, steps:[ ... ] }
+   Each step does ONE thing. Optional on any step: scene, mood, props.
+
+   { say: "Text" }                         capybara says a line
+   { ask: "Frage?", hints:[...], react:"..." | [...] }
+                                           Avery answers by recording.
+                                           hints = "Zauberwörter" she can tap to hear.
+                                           react = what the capybara says after (any answer counts).
+       + input:"capyName"|"duckName"|"houseName", inputPrompt:"...", inputOptional:true
+                                           also lets her type a name the story remembers.
+   { draw: "Mal mir ...!", react:"Wow!", saveAs:"house" }
+                                           drawing pad; saveAs:"house" hangs it on the home wall.
+   { dressup: "Mach mich schick!", react:"..." }   opens the dress-up screen
+   { mission: "Frag Oma auf Deutsch:", phrase:"Oma, ...?", person:"Oma",
+     ask:"Was hat Oma gesagt?", hints:[...], react:"..." }
+                                           real-world mission; she reports back from the home screen.
+
+   scene: street | market | house | night | pond | bath | park
+   mood:  neutral | happy | surprised | confused | worried | sleepy
+   props: ["🦆", "🍊@head", "⭐@sky2"]  (positions: l r l2 r2 sky1 sky2 sky3 head)
+   Placeholders: {name} capybara, {kind} Avery, {duck} duck, {house} house name
+   Words between *stars* are highlighted on screen.
+   ===================================================================== */
+const EPISODES = [
+{
+  id:'e1-ankunft', title:'Hallo, neue Stadt!', emoji:'🧳',
+  steps:[
+    {scene:'street', props:['🧳@r2'], mood:'sleepy', say:'Puh! Gähn... Die Reise war *so* lang.'},
+    {mood:'surprised', say:'Oh! Hallo! Wer bist du denn?'},
+    {mood:'happy', say:'Ich bin ein *Capybara*. Ich komme aus einem Zoo in Deutschland.'},
+    {mood:'worried', say:'Jetzt wohne ich hier. Aber niemand versteht mich! Alle sprechen so komisch.'},
+    {mood:'neutral', ask:'Verstehst *du* mich?', hints:['Ja!','Ja, ich verstehe dich!','Ein bisschen.'],
+      react:'Wirklich?! Juhu! Endlich versteht mich jemand!'},
+    {mood:'happy', say:'Dann bist du ab jetzt meine *Übersetzerin*. Und meine beste Freundin. Aber psst... das ist unser Geheimnis!'},
+    {mood:'neutral', ask:'Wie heißt du?', hints:['Ich heiße {kind}.','{kind}!'],
+      react:'{kind}! Was für ein schöner Name!'},
+    {mood:'worried', say:'Ich habe ein Problem. Im Zoo hatte ich keinen Namen. Nur eine Nummer: *Nummer sieben*.'},
+    {mood:'neutral', ask:'Ich brauche einen richtigen Namen! Wie soll ich heißen?', hints:['Du heißt ...','Du sollst ... heißen!'],
+      input:'capyName', inputPrompt:'Schreibst du meinen Namen auf? Ich bin ein bisschen vergesslich.',
+      react:'{name}! Ich heiße {name}! Das ist der beste Name der Welt!'},
+    {mood:'worried', say:'Und noch was... Im Zoo war ich immer nur braun. Hier will ich *schick* aussehen!'},
+    {dressup:'Mach mich schick, {kind}!', react:'Wow! Ich sehe *toll* aus!'},
+    {mood:'neutral', ask:'Sag mal: Wie sehe ich jetzt aus?', hints:['Du siehst toll aus!','Du hast einen Hut.','Dein Schal ist blau.'],
+      react:['Hihi, danke! Jetzt bin ich ganz rot im Gesicht.','Das finde ich auch! Ich bin so schick!']},
+    {mood:'surprised', say:'Oh! Hörst du das? *Grrrrr*... Das ist mein Bauch.'},
+    {scene:'market', props:['🍉@l2','🌽@r2'], mood:'neutral', ask:'Ich habe *Hunger*! Soll ich Melone essen? Oder Mais? Oder Gras?',
+      hints:['Melone!','Mais!','Gras!','Iss die Melone!'], react:'Gute Idee! Mampf, mampf, mampf... Lecker!'},
+    {mood:'neutral', ask:'Und du? Was isst *du* am liebsten?', hints:['Ich esse gern ...','Pizza','Nudeln','Eis'],
+      react:['Mmmh! Das will ich auch mal probieren!','Lecker! Davon träume ich heute Nacht.']},
+    {scene:'night', mood:'sleepy', say:'Gähn... Ich bin so müde. Danke, {kind}. Bis morgen, beste Freundin!'}
+  ]
+},
+{
+  id:'e2-zuhause', title:'Ein Haus für {name}', emoji:'🏠',
+  steps:[
+    {scene:'street', mood:'happy', say:'Guten Morgen, {kind}! Ich habe tolle Neuigkeiten!'},
+    {props:['📦@r2'], mood:'worried', say:'Ich habe ein Haus gefunden! Aber... es ist nur ein leerer *Karton*.'},
+    {mood:'neutral', ask:'Was braucht ein gutes Haus? Ein Bett? Ein Fenster? Eine Badewanne?',
+      hints:['Ein Bett!','Ein Fenster','Eine Tür','Eine Badewanne!'], react:['Ja! Genau das brauche ich!','Oh, gute Idee! Das merke ich mir.']},
+    {mood:'happy', draw:'Malst du mir mein neues Haus?', saveAs:'house', react:'Wow! Das ist das schönste Haus der Welt!'},
+    {scene:'house', mood:'neutral', ask:'Erzähl mir von meinem Haus! Welche Farbe hat es? Was ist drin?',
+      hints:['Es ist blau.','Da ist ein Bett.','Es hat ein rotes Dach.'], react:['Ooh! Da ziehe ich sofort ein!','Wunderbar! Ich liebe es!']},
+    {mood:'neutral', ask:'Mein Haus braucht einen Namen! Wie soll es heißen?', hints:['Es heißt ...','Villa ...','Capy-Schloss'],
+      input:'houseName', inputOptional:true, inputPrompt:'Schreib den Namen auf mein Türschild!',
+      react:'„{house}“! Was für ein toller Name für ein Haus!', reactNoInput:'Was für ein toller Name für ein Haus!'},
+    {scene:'night', mood:'worried', say:'Oh... Es wird dunkel. Und ganz still.'},
+    {mood:'worried', say:'Im Zoo war immer Licht. Ich habe ein bisschen *Angst* im Dunkeln...'},
+    {mood:'worried', ask:'Was soll ich machen?', hints:['Keine Angst!','Mach das Licht an!','Ich bin bei dir.'],
+      react:['Oh... danke. Jetzt habe ich keine Angst mehr.','Du bist so mutig, {kind}!']},
+    {mood:'neutral', ask:'Was machst *du*, wenn es dunkel ist?', hints:['Ich mache ein Licht an.','Ich kuschle mit ...','Ich schlafe.'],
+      react:'Das mache ich jetzt auch!'},
+    {mood:'sleepy', ask:'Sagst du mir *Gute Nacht*?', hints:['Gute Nacht, {name}!','Schlaf gut!','Träum was Schönes!'],
+      react:'Gute Nacht, {kind}. Schlaf gut...'},
+    {mood:'sleepy', say:'Zzzz... Melone... Zzzz...'}
+  ]
+},
+{
+  id:'e3-ente', title:'Wer sitzt auf meinem Kopf?', emoji:'🦆',
+  steps:[
+    {scene:'pond', mood:'happy', say:'Hallo {kind}! Heute ist so ein schöner Tag. Ich gehe zum *Teich*!'},
+    {mood:'happy', say:'Ich liebe Wasser. Platsch! Ahhh, schön.'},
+    {props:['🦆@head'], mood:'surprised', say:'Huch! Da sitzt etwas auf meinem Kopf! Es macht *Quak*!'},
+    {mood:'surprised', ask:'Was ist das auf meinem Kopf?', hints:['Eine Ente!','Das ist eine Ente.'],
+      react:'Eine *Ente*?! Hallo, kleine Ente!'},
+    {mood:'confused', say:'Die Ente sagt nur *Quak*. Sie spricht kein Deutsch! Hihi, genau wie die Leute hier.'},
+    {mood:'neutral', ask:'Die Ente braucht einen Namen. Wie soll sie heißen?', hints:['Sie heißt ...','Quaki','Federchen'],
+      input:'duckName', inputOptional:true, inputPrompt:'Schreib den Namen der Ente auf!',
+      react:'{duck}! Quak quak! Ich glaube, sie mag den Namen!', reactNoInput:'Quak quak! Ich glaube, sie mag den Namen!'},
+    {mood:'neutral', ask:'{duck} hat Hunger. Was essen Enten?', hints:['Brot','Körner','Salat','Gras'],
+      react:['Ich teile mein Gras mit {duck}. Mampf!','{duck} sagt Quak. Das heißt: Danke!']},
+    {mood:'happy', say:'Ich glaube, {duck} und ich sind jetzt *Freunde*!'},
+    {mood:'neutral', ask:'Was spielst du mit deinen Freunden?', hints:['Wir spielen ...','Fangen','Verstecken','Wir lachen viel.'],
+      react:'Das klingt lustig! Das spielen wir auch!'},
+    {mood:'happy', draw:'Malst du ein Bild von mir und {duck}?', react:'Hihi! Das hänge ich an meine Wand!'},
+    {mood:'neutral', ask:'Erzähl mir: Was ist auf dem Bild?', hints:['Da bist du.','Da ist {duck}.','Ihr schwimmt.'],
+      react:'Ein perfektes Bild! Danke, {kind}!'},
+    {mood:'happy', say:'Ich will mehr über Tiere wissen. Ich habe eine *geheime Mission* für dich!'},
+    {mission:'Frag Oma auf Deutsch:', phrase:'Oma, was ist dein Lieblingstier?', person:'Oma',
+      ask:'Und? Was hat Oma gesagt? Was ist ihr Lieblingstier?', hints:['Omas Lieblingstier ist ...','Sie mag ...'],
+      react:'Wirklich?! Das muss ich sofort {duck} erzählen!'},
+    {mood:'sleepy', say:'Komm bald zurück und erzähl mir alles. Tschüss, {kind}! Quak!'}
+  ]
+},
+{
+  id:'e4-bad', title:'Das warme Bad', emoji:'♨️',
+  steps:[
+    {scene:'street', props:['❄️@sky1','❄️@sky2','❄️@sky3'], mood:'worried', say:'Brrrr! {kind}! Heute ist es soooo *kalt*!'},
+    {mood:'neutral', say:'Im Zoo hatte ich ein *warmes Bad*. Capybaras lieben warmes Wasser!'},
+    {mood:'neutral', ask:'Wo finde ich hier warmes Wasser?', hints:['In der Badewanne!','Im Schwimmbad','Bei mir zu Hause'],
+      react:'Natürlich! Warum habe ich nicht daran gedacht?'},
+    {scene:'bath', mood:'happy', say:'Juhu! Eine Badewanne! Aber hier ist noch alles leer.'},
+    {mood:'neutral', ask:'Was brauche ich für ein schönes Bad?', hints:['Seife','Ein Handtuch','Viel Schaum','Eine Quietscheente'],
+      react:'Ja! Das hole ich sofort!'},
+    {mood:'happy', draw:'Malst du mir Sachen für mein Bad?', react:'Ooh! Das wird das beste Bad aller Zeiten!'},
+    {mood:'neutral', ask:'Was hast du gemalt?', hints:['Das ist ...','Ein Handtuch','Schaum'], react:'Perfekt! Danke!'},
+    {props:['🍊@head'], mood:'happy', say:'Jetzt lege ich mir eine *Orange* auf den Kopf. Das machen Capybaras so im Bad!'},
+    {mood:'neutral', ask:'Was würdest *du* dir auf den Kopf legen?', hints:['Eine Banane!','Einen Keks','Meine Katze'],
+      react:['Hahaha! Das ist so lustig!','Hihi, das will ich sehen!']},
+    {props:['🦆@r2','🫧@l2'], mood:'surprised', say:'Platsch! Oh! {duck} springt auch in die Badewanne!'},
+    {mood:'happy', ask:'Badest du gern? Wie warm ist dein Bad?', hints:['Ja, ich bade gern.','Ganz warm!','Mit viel Schaum!'],
+      react:'Ahhhh... Baden ist das Beste.'},
+    {mood:'neutral', say:'Ich habe noch eine *geheime Mission* für dich, {kind}.'},
+    {mission:'Sag Papa heute etwas auf Deutsch. Zum Beispiel:', phrase:'Gute Nacht, Papa! Ich hab dich lieb.', person:'Papa',
+      ask:'Hast du es Papa gesagt? Was hat Papa gemacht?', hints:['Er hat gelacht.','Er hat gesagt ...','Er war überrascht!'],
+      react:'Haha! Wunderbar! Du bist eine echte Geheim-Agentin!'},
+    {mood:'sleepy', say:'Ahhh... so warm. Ich bleibe noch ein bisschen hier. Bis bald!'}
+  ]
+},
+{
+  id:'e5-snack', title:'Das Snack-Chaos', emoji:'🍉',
+  steps:[
+    {scene:'market', mood:'happy', say:'{kind}! Ich bin auf dem Markt! Hier gibt es so viel zu essen!'},
+    {props:['🍉@l2','🌽@r2','🌿@sky2'], mood:'confused', say:'Melone... Mais... Gras... Oh nein! Ich kann mich nicht *entscheiden*!'},
+    {mood:'confused', ask:'Hilfe! Was soll ich nehmen?', hints:['Nimm die Melone!','Nimm den Mais!','Nimm alles!'],
+      react:'Gute Idee! ...Hmmm. Aber der Mais sieht auch so lecker aus...'},
+    {mood:'confused', ask:'Bist du sicher? Ganz, ganz sicher?', hints:['Ja!','Ganz sicher!','Nimm beides!'],
+      react:'Okay! Dann nehme ich... ALLES! Hihi.'},
+    {scene:'park', props:['🦆@r2'], mood:'happy', say:'Heute machen wir ein *Picknick*! Mit {duck}!'},
+    {mood:'neutral', ask:'Was nehmen wir mit zum Picknick?', hints:['Äpfel','Brot','Saft','Eine Decke'],
+      react:'Super! Ich packe alles in den Korb!'},
+    {mood:'happy', draw:'Malst du unseren Picknick-Korb?', react:'Mmmh! Da bekomme ich gleich wieder Hunger!'},
+    {mood:'neutral', ask:'Was ist in dem Korb?', hints:['Da ist ...','Kekse','Erdbeeren'], react:'Lecker, lecker, lecker!'},
+    {props:['🍉@l2'], mood:'surprised', say:'Hoppla! Ich bin auf die Melone getreten! *Platsch!* Jetzt ist alles klebrig!'},
+    {mood:'worried', ask:'Oh nein! Was soll ich jetzt machen?', hints:['Ein Bad nehmen!','Abwaschen!','Die Melone essen!'],
+      react:'Hahaha! Ja, das mache ich!'},
+    {mood:'neutral', ask:'Was war heute das Lustigste?', hints:['Die Melone!','Platsch!','{duck}!'],
+      react:'Das fand ich auch so lustig! Hihi.'},
+    {mood:'happy', say:'Weißt du was, {kind}? Seit ich dich kenne, ist meine neue Stadt gar nicht mehr fremd.'},
+    {mood:'surprised', say:'Und bald... habe ich eine *Überraschung* für dich. Psst! Bis bald!'}
+  ]
+}
+];
+
+const EPISODE_TEMPLATE = {
+  id:'e6-schnee', title:'Der erste Schnee', emoji:'❄️',
+  steps:[
+    {scene:'street', props:['❄️@sky1','⛄@r'], mood:'surprised', say:'{kind}! Was ist das? Alles ist weiß!'},
+    {ask:'Was ist das Weiße?', hints:['Das ist Schnee!','Schnee'], react:'Schnee! Brrr, aber so schön!'},
+    {draw:'Malst du mir einen Schneemann?', react:'Wow! Ein Schnee-Capybara!'},
+    {ask:'Erzähl mir von deinem Schneemann!', hints:['Er hat ...','Er ist groß.'], react:'Den bauen wir morgen!'},
+    {mission:'Frag Papa auf Deutsch:', phrase:'Papa, magst du Schnee?', person:'Papa',
+      ask:'Was hat Papa gesagt?', react:'Spannend! Danke, {kind}!'},
+    {mood:'sleepy', say:'Gähn... Bis morgen!'}
+  ]
+};
+
+/* ===================== little lines ===================== */
+const CONFUSED = [
+  'Hä? Das verstehe ich nicht... *Auf Deutsch?*',
+  'Hmm? Mein Kopf ist ganz durcheinander. *Auf Deutsch?*',
+  'Wie bitte? Ich verstehe nur Deutsch... *Auf Deutsch?*'
+];
+const IDLE_LINES = [
+  'Ich liebe Melone!','Gähn... Zeit für ein warmes Bad?','Hihi, das kitzelt!',
+  'Mampf... Ich habe schon wieder Hunger.','Weißt du was? Du bist meine beste Freundin.',
+  'Ich mag Mais. Und Gras. Und Melone. Und Mais!','Wollen wir heute etwas malen?','Quak! ...Oh, das war {duck}.',
+  'Hallo {kind}! Was hast du heute gemacht?'
+];
+const GREETINGS = ['Hallo {kind}! Schön, dass du da bist!','{kind}! Da bist du ja! Ich habe dich vermisst.','Guten Tag, {kind}! Tipp mich an!'];
+
+/* ===================== utilities ===================== */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick = a => Array.isArray(a) ? a[Math.floor(Math.random()*a.length)] : a;
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const dayKey = ts => { const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const app = document.getElementById('app');
+
+/* ===================== state ===================== */
+const LS_KEY = 'capy.v1';
+function defaults(){
+  return {
+    childName:'Avery',
+    capy:{name:'', body:'braun', hat:'none', hatColor:'rot', scarf:'none', scarfColor:'blau', acc:[]},
+    names:{duck:'', house:''},
+    done:{}, missions:[], gifts:[], houseDrawing:null, custom:[],
+    settings:{unlock:'daily', unlockAll:false, voice:'', rate:0.9, pitch:1.15, detectEnglish:false}
+  };
+}
+function loadState(){
+  const d = defaults();
+  try{
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (s && typeof s === 'object') for (const k of Object.keys(d)) {
+      if (s[k] === undefined) continue;
+      if (d[k] && typeof d[k]==='object' && !Array.isArray(d[k]) && s[k] && typeof s[k]==='object') Object.assign(d[k], s[k]);
+      else d[k] = s[k];
+    }
+  }catch(e){}
+  return d;
+}
+let S = loadState();
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ console.warn('save failed', e); } }
+
+function fill(t){
+  return String(t ?? '').replace(/\{(\w+)\}/g, (m,k) => ({
+    name:S.capy.name || 'Capy', kind:S.childName || 'du', duck:S.names.duck || 'Ente', house:S.names.house || 'Mein Haus'
+  })[k] ?? m);
+}
+const rich = t => esc(fill(t)).replace(/\*([^*]+)\*/g, '<b>$1</b>');
+const plain = t => fill(t).replace(/\*/g,'');
+const ttsClean = t => fill(t).replace(/\*/g,'').replace(/\p{Extended_Pictographic}/gu,'').replace(/[„“]/g,'').replace(/\s+/g,' ').trim();
+
+const allEps = () => EPISODES.concat(Array.isArray(S.custom) ? S.custom : []);
+function isUnlocked(i){
+  const eps = allEps();
+  if (i === 0 || S.settings.unlockAll) return true;
+  const t = S.done[eps[i-1].id];
+  if (!t) return false;
+  if (S.settings.unlock === 'instant') return true;
+  return dayKey(t) < dayKey(Date.now());
+}
+function nextEpisodeIndex(){ const eps=allEps(); for (let i=0;i<eps.length;i++) if(!S.done[eps[i].id]) return i; return -1; }
+
+/* ===================== storage for audio & drawings (IndexedDB) ===================== */
+const DB = {
+  p:null,
+  open(){
+    if (!this.p) this.p = new Promise((res, rej) => {
+      const r = indexedDB.open('capy-db', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('items', {keyPath:'id'});
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return this.p;
+  },
+  async run(mode, fn){
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('items', mode); const req = fn(tx.objectStore('items'));
+      tx.oncomplete = () => res(req && req.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+  },
+  put(it){ return this.run('readwrite', s => s.put(it)); },
+  get(id){ return this.run('readonly', s => s.get(id)); },
+  all(){ return this.run('readonly', s => s.getAll()); },
+  del(id){ return this.run('readwrite', s => s.delete(id)); },
+  clear(){ return this.run('readwrite', s => s.clear()); }
+};
+const URLS = new Map();
+function urlFor(it){
+  if (!URLS.has(it.id)) URLS.set(it.id, URL.createObjectURL(new Blob([it.buf], {type:it.type})));
+  return URLS.get(it.id);
+}
+let persistAsked = false;
+function askPersist(){ if (persistAsked) return; persistAsked = true; try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){} }
+
+/* ===================== the capybara (SVG) ===================== */
+const FELL = {braun:{l:'Braun',c:'#b07a4a'}, karamell:{l:'Karamell',c:'#cf9455'}, schoko:{l:'Schoko',c:'#7b4f2e'}, gold:{l:'Gold',c:'#dfae5f'},
+  rosa:{l:'Rosa',c:'#f2a5c2'}, mint:{l:'Mint',c:'#8fd6b3'}, himmelblau:{l:'Himmelblau',c:'#92c6f0'}, lila:{l:'Lila',c:'#b9a2ea'}};
+const COLORS = {rot:{l:'Rot',c:'#e84a4a'}, orange:{l:'Orange',c:'#ff9a1f'}, gelb:{l:'Gelb',c:'#ffd23f'}, gruen:{l:'Grün',c:'#43a85a'},
+  tuerkis:{l:'Türkis',c:'#22b8a8'}, blau:{l:'Blau',c:'#3a7ff0'}, lila:{l:'Lila',c:'#8e5cf2'}, rosa:{l:'Rosa',c:'#ff78b2'},
+  weiss:{l:'Weiß',c:'#f5f1e8'}, schwarz:{l:'Schwarz',c:'#33302e'}};
+function mix(hex, amt){
+  const n = parseInt(hex.slice(1), 16); let r=n>>16, g=(n>>8)&255, b=n&255;
+  const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  r = Math.round(r+(t-r)*p); g = Math.round(g+(t-g)*p); b = Math.round(b+(t-b)*p);
+  return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1);
+}
+function flower(x, y, c){
+  return [0,72,144,216,288].map(a => { const r=a*Math.PI/180; return `<circle cx="${(x+Math.cos(r)*6.5).toFixed(1)}" cy="${(y+Math.sin(r)*6.5).toFixed(1)}" r="5.5" fill="${c}"/>`; }).join('')
+    + `<circle cx="${x}" cy="${y}" r="4" fill="#ffd23f"/>`;
+}
+const HATS = {
+  none:{l:'Kein Hut', e:'🚫', top:24, svg:()=>''},
+  muetze:{l:'Mütze', e:'🧶', top:-26, svg:c=>`<path d="M64 46 Q62 -6 120 -8 Q178 -6 176 46 Z" fill="${c}"/><rect x="58" y="34" width="124" height="15" rx="7.5" fill="${mix(c,.35)}"/><circle cx="120" cy="-14" r="13" fill="#fff"/>`},
+  party:{l:'Partyhut', e:'🥳', top:-58, svg:c=>`<path d="M88 38 L120 -50 L152 38 Z" fill="${c}"/><circle cx="110" cy="14" r="4.5" fill="#fff"/><circle cx="130" cy="-6" r="4.5" fill="#fff"/><circle cx="132" cy="24" r="4.5" fill="#fff"/><circle cx="117" cy="-24" r="4" fill="#fff"/><circle cx="120" cy="-52" r="9" fill="#ffd23f"/>`},
+  zylinder:{l:'Zylinder', e:'🎩', top:-30, svg:c=>`<ellipse cx="120" cy="38" rx="52" ry="10" fill="${mix(c,-.3)}"/><rect x="86" y="-30" width="68" height="68" rx="5" fill="${c}"/><rect x="86" y="20" width="68" height="10" fill="${mix(c,.45)}"/>`},
+  tiroler:{l:'Tirolerhut', e:'🪶', top:-10, svg:c=>`<path d="M148 28 Q168 -8 188 -44 Q178 -4 156 30 Z" fill="#f5f1e8" stroke="#c9c2b4" stroke-width="2"/><ellipse cx="120" cy="38" rx="60" ry="11" fill="${mix(c,-.22)}"/><path d="M82 38 Q86 -4 120 -8 Q154 -4 158 38 Z" fill="${c}"/><path d="M104 -2 Q120 10 136 -2" stroke="${mix(c,-.3)}" stroke-width="3" fill="none"/><rect x="82" y="25" width="76" height="8" fill="#7b4f2e"/>`},
+  blumen:{l:'Blumenkranz', e:'🌸', top:12, svg:c=>{ const pts=[[66,46],[84,32],[104,25],[126,24],[146,30],[166,44]], cols=[c,'#ff78b2','#fff',c,'#ff78b2','#fff'];
+    return pts.map(([x,y],i)=>`<ellipse cx="${x+9}" cy="${y+4}" rx="6" ry="3" fill="#43a85a"/>`).join('') + pts.map(([x,y],i)=>flower(x,y,cols[i])).join(''); }},
+  krone:{l:'Krone', e:'👑', top:-12, svg:c=>`<path d="M84 40 L80 0 L100 18 L120 -12 L140 18 L160 0 L156 40 Z" fill="#f6c344" stroke="#d99b1c" stroke-width="3" stroke-linejoin="round"/><circle cx="120" cy="26" r="6" fill="${c}"/><circle cx="99" cy="30" r="4" fill="${c}"/><circle cx="141" cy="30" r="4" fill="${c}"/>`},
+  kappe:{l:'Kappe', e:'🧢', top:-6, svg:c=>`<path d="M64 48 Q62 0 120 -2 Q178 0 176 48 Z" fill="${c}"/><path d="M150 42 Q204 36 212 52 Q176 58 146 50 Z" fill="${mix(c,-.2)}"/><circle cx="120" cy="-2" r="5" fill="${mix(c,-.2)}"/>`}
+};
+const SCARVES = {none:{l:'Kein Schal', e:'🚫'}, uni:{l:'Schal', e:'🧣'}, streifen:{l:'Ringelschal', e:'🍭'}};
+const ACCS = {brille:{l:'Brille',e:'👓'}, sonnenbrille:{l:'Sonnenbrille',e:'🕶️'}, orange:{l:'Orange',e:'🍊'}, schleife:{l:'Schleife',e:'🎀'},
+  kopfhoerer:{l:'Kopfhörer',e:'🎧'}, blume:{l:'Blume',e:'🌼'}, sommersprossen:{l:'Sommersprossen',e:'✨'}};
+const MOODS = {
+  neutral:{e:'open',m:'smile',b:'none'}, happy:{e:'happy',m:'smile',b:'none'}, surprised:{e:'wide',m:'o',b:'up'},
+  confused:{e:'open',m:'wobble',b:'confused'}, worried:{e:'open',m:'wobble',b:'worried'}, sleepy:{e:'closed',m:'smile',b:'none'},
+  listening:{e:'wide',m:'smile',b:'up'}
+};
+
+function capySVG(look, opts={}){
+  const L = Object.assign(defaults().capy, look || S.capy);
+  const body = (FELL[L.body]||FELL.braun).c, dark = mix(body,-.3), deep = mix(body,-.55), light = mix(body,.38);
+  const hc = (COLORS[L.hatColor]||COLORS.rot).c, sc = (COLORS[L.scarfColor]||COLORS.blau).c;
+  const acc = new Set(L.acc || []), hat = HATS[L.hat] || HATS.none;
+  const only = opts.only ? new Set(opts.only) : null;
+  const F = (cls, inner) => (only && !only.has(cls)) ? '' : `<g class="f ${cls}">${inner}</g>`;
+  const ink = '#2a1a10';
+  const SK = `stroke="${ink}" stroke-width="4" stroke-linecap="round" fill="none"`;
+  const BR = `stroke="${deep}" stroke-width="4" stroke-linecap="round" fill="none"`;
+  const MO = `stroke="${ink}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+  const ot = hat.top;
+  const scarf = L.scarf === 'none' ? '' : `<g>
+    <path d="M62 132 Q120 158 178 132 L180 147 Q120 174 60 147 Z" fill="${sc}"/>
+    <path d="M140 152 L163 147 L170 194 L147 197 Z" fill="${mix(sc,-.12)}"/>
+    ${L.scarf==='streifen' ? `<path d="M61 140 Q120 166 179 140" stroke="#fff" stroke-width="6" stroke-dasharray="11 11" fill="none" opacity=".85"/><path d="M143 162 L166 158 M145 174 L168 170 M146 186 L169 182" stroke="#fff" stroke-width="5" opacity=".85"/>` : ''}
+    <path d="M149 197 l-1 8 M156 196 l0 8 M163 195 l1 8" stroke="${mix(sc,-.12)}" stroke-width="3" stroke-linecap="round"/></g>`;
+  return `<svg class="capy-svg" viewBox="0 -80 240 296" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="120" cy="208" rx="82" ry="7" fill="rgba(0,0,0,.13)"/>
+  <g class="bodyg">
+    <ellipse cx="120" cy="160" rx="90" ry="46" fill="${body}"/>
+    <path d="M58 150 q6 -6 12 0 M170 150 q6 -6 12 0 M88 128 q5 -5 10 0 M142 128 q5 -5 10 0" stroke="${dark}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
+    <rect x="74" y="182" width="22" height="26" rx="10" fill="${dark}"/><rect x="144" y="182" width="22" height="26" rx="10" fill="${dark}"/>
+  </g>
+  ${scarf}
+  <g class="head">
+    <g class="ear ear-l"><circle cx="72" cy="34" r="14" fill="${body}"/><circle cx="72" cy="35" r="7" fill="${dark}"/></g>
+    <g class="ear ear-r"><circle cx="168" cy="34" r="14" fill="${body}"/><circle cx="168" cy="35" r="7" fill="${dark}"/></g>
+    <rect x="58" y="24" width="124" height="116" rx="52" fill="${body}"/>
+    <ellipse cx="80" cy="98" rx="10" ry="6" fill="#ff8fa3" opacity=".45"/><ellipse cx="160" cy="98" rx="10" ry="6" fill="#ff8fa3" opacity=".45"/>
+    <ellipse cx="120" cy="108" rx="44" ry="28" fill="${light}"/>
+    <ellipse cx="108" cy="101" rx="5" ry="3.5" fill="${deep}"/><ellipse cx="132" cy="101" rx="5" ry="3.5" fill="${deep}"/>
+    ${acc.has('sommersprossen') ? `<g fill="${deep}" opacity=".45"><circle cx="76" cy="90" r="2"/><circle cx="83" cy="95" r="2"/><circle cx="74" cy="97" r="2"/><circle cx="164" cy="90" r="2"/><circle cx="157" cy="95" r="2"/><circle cx="166" cy="97" r="2"/></g>` : ''}
+    ${F('e-open', `<circle cx="96" cy="74" r="6.5" fill="${ink}"/><circle cx="144" cy="74" r="6.5" fill="${ink}"/><circle cx="98" cy="71.5" r="2.2" fill="#fff"/><circle cx="146" cy="71.5" r="2.2" fill="#fff"/>`)}
+    ${F('e-wide', `<circle cx="96" cy="73" r="9.5" fill="#fff"/><circle cx="144" cy="73" r="9.5" fill="#fff"/><circle cx="96" cy="74" r="6" fill="${ink}"/><circle cx="144" cy="74" r="6" fill="${ink}"/><circle cx="98" cy="71" r="2" fill="#fff"/><circle cx="146" cy="71" r="2" fill="#fff"/>`)}
+    ${F('e-happy', `<path d="M87 77 Q96 66 105 77" ${SK}/><path d="M135 77 Q144 66 153 77" ${SK}/>`)}
+    ${F('e-closed', `<path d="M87 73 Q96 80 105 73" ${SK}/><path d="M135 73 Q144 80 153 73" ${SK}/>`)}
+    ${F('b-up', `<path d="M86 56 Q96 50 106 55" ${BR}/><path d="M134 55 Q144 50 154 56" ${BR}/>`)}
+    ${F('b-worried', `<path d="M86 61 L105 55" ${BR}/><path d="M135 55 L154 61" ${BR}/>`)}
+    ${F('b-confused', `<path d="M86 59 L105 59" ${BR}/><path d="M135 56 L154 50" ${BR}/>`)}
+    ${F('m-smile', `<path d="M106 117 Q113 124 120 118 Q127 124 134 117" ${MO}/>`)}
+    ${F('m-o', `<ellipse cx="120" cy="121" rx="5.5" ry="7" fill="${ink}"/>`)}
+    ${F('m-wobble', `<path d="M106 121 Q113 116 120 121 Q127 126 134 121" ${MO}/>`)}
+    ${F('m-talk', `<ellipse cx="120" cy="121" rx="9" ry="7" fill="${ink}"/><ellipse cx="120" cy="125" rx="5" ry="2.6" fill="#ff7a8a"/>`)}
+    ${acc.has('brille') ? `<g fill="rgba(255,255,255,.25)" stroke="#2b2b2b" stroke-width="3.5"><circle cx="96" cy="74" r="14"/><circle cx="144" cy="74" r="14"/></g><path d="M110 72 Q120 66 130 72" stroke="#2b2b2b" stroke-width="3.5" fill="none"/>` : ''}
+    ${acc.has('sonnenbrille') ? `<rect x="78" y="62" width="36" height="25" rx="11" fill="#222"/><rect x="126" y="62" width="36" height="25" rx="11" fill="#222"/><path d="M114 70 L126 70" stroke="#222" stroke-width="4"/><path d="M85 69 L95 66 M133 69 L143 66" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>` : ''}
+    ${acc.has('kopfhoerer') ? `<path d="M56 86 Q50 4 120 2 Q190 4 184 86" stroke="#444" stroke-width="8" fill="none"/><rect x="44" y="70" width="20" height="34" rx="9" fill="${hc}"/><rect x="176" y="70" width="20" height="34" rx="9" fill="${hc}"/>` : ''}
+    ${hat.svg(hc)}
+    ${acc.has('blume') ? flower(62, 44, '#ffffff') : ''}
+    ${acc.has('schleife') ? `<path d="M168 26 L150 14 L152 40 Z M168 26 L186 14 L184 40 Z" fill="#ff5c9a"/><circle cx="168" cy="27" r="6" fill="#e0407e"/>` : ''}
+    ${acc.has('orange') ? `<circle cx="120" cy="${ot-14}" r="16" fill="#ff9a1f"/><circle cx="114" cy="${ot-20}" r="4" fill="#ffc06b"/><path d="M120 ${ot-29} q8 -10 17 -4 q-8 7 -17 4z" fill="#43a85a"/>` : ''}
+  </g>
+</svg>`;
+}
+function headTopPct(look){
+  const L = look || S.capy; let top = (HATS[L.hat]||HATS.none).top;
+  if ((L.acc||[]).includes('orange')) top -= 28;
+  return ((top + 80) / 296 * 100).toFixed(1);
+}
+function capyHTML(mood='neutral', look){
+  const m = MOODS[mood] || MOODS.neutral;
+  return `<div class="capy live" id="capy" data-mood="${mood}" data-e="${m.e}" data-m="${m.m}" data-b="${m.b}">${capySVG(look)}<div class="headprops" id="headprops" style="top:${headTopPct(look)}%"></div><div class="qmark">?</div><div class="zzz">z<sup>z</sup></div></div>`;
+}
+function setMood(mood){
+  const c = $('#capy'); if (!c) return;
+  const m = MOODS[mood] || MOODS.neutral;
+  c.dataset.mood = ''; void c.offsetWidth; // restart animations
+  c.dataset.mood = mood; c.dataset.e = m.e; c.dataset.m = m.m; c.dataset.b = m.b;
+}
+function refreshCapy(){
+  const c = $('#capy'); if (!c) return;
+  const svg = c.querySelector('svg'); if (svg) svg.outerHTML = capySVG();
+  const hp = $('#headprops'); if (hp) hp.style.top = headTopPct() + '%';
+  updateIcons();
+}
+function setTalking(on){ $$('.capy.live').forEach(c => c.classList.toggle('talking', !!on)); }
+
+function updateIcons(){
+  try{
+    const inner = capySVG(S.capy, {only:['e-happy','m-smile']});
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="#ffe7cc"/>${inner.replace('<svg ', '<svg x="10" y="6" width="160" height="170" ')}</svg>`;
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    $('#favicon').href = url;
+    const img = new Image();
+    img.onload = () => { try{ const cv=document.createElement('canvas'); cv.width=cv.height=180; cv.getContext('2d').drawImage(img,0,0,180,180); $('#touchicon').href = cv.toDataURL('image/png'); }catch(e){} };
+    img.src = url;
+  }catch(e){}
+}
+
+/* ===================== speech (text-to-speech) ===================== */
+let VOICES = [];
+function loadVoices(){ try{ VOICES = speechSynthesis.getVoices() || []; }catch(e){ VOICES = []; } }
+const germanVoices = () => VOICES.filter(v => /^de([-_]|$)/i.test(v.lang));
+if ('speechSynthesis' in window){ loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', loadVoices); }
+function pickVoice(){
+  if (!VOICES.length) loadVoices();
+  const de = germanVoices(); if (!de.length) return null;
+  const chosen = de.find(v => v.voiceURI === S.settings.voice); if (chosen) return chosen;
+  for (const n of ['Anna','Petra','Helena','Katja','Marlene','Vicki','Google Deutsch']) { const v = de.find(x => x.name.includes(n)); if (v) return v; }
+  return de.find(v => /de[-_]DE/i.test(v.lang)) || de[0];
+}
+let speakSeq = 0;
+function speak(text){
+  return new Promise(resolve => {
+    const t = ttsClean(text);
+    if (!t || !('speechSynthesis' in window)) { setTimeout(resolve, Math.min(2500, 400 + t.length*45)); return; }
+    const seq = ++speakSeq;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'de-DE'; const v = pickVoice(); if (v) u.voice = v;
+    u.rate = +S.settings.rate || 0.9; u.pitch = +S.settings.pitch || 1.15;
+    let done = false;
+    const fin = () => { if (done) return; done = true; clearTimeout(timer); if (seq === speakSeq) setTalking(false); resolve(); };
+    const timer = setTimeout(fin, 2500 + t.length * 120 / u.rate);
+    u.onstart = () => { if (seq === speakSeq) setTalking(true); };
+    u.onend = fin; u.onerror = fin;
+    setTimeout(() => { if (seq !== speakSeq) return fin(); try{ speechSynthesis.speak(u); }catch(e){ fin(); } }, 60);
+  });
+}
+function stopSpeaking(){ speakSeq++; try{ speechSynthesis.cancel(); }catch(e){} setTalking(false); }
+// iOS needs the first utterance inside a tap
+document.addEventListener('pointerdown', function unlock(){
+  document.removeEventListener('pointerdown', unlock, true);
+  try{ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }catch(e){}
+}, true);
+
+/* ===================== recording ===================== */
+const Rec = {stream:null, mr:null, chunks:[], t0:0, recog:null, transcript:''};
+function pickMime(){
+  if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+  for (const m of ['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus']) { try{ if (MediaRecorder.isTypeSupported(m)) return m; }catch(e){} }
+  return '';
+}
+async function recStart(){
+  if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('no-recorder');
+  Rec.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+  const mime = pickMime(), opts = {audioBitsPerSecond:48000}; if (mime) opts.mimeType = mime;
+  try{ Rec.mr = new MediaRecorder(Rec.stream, opts); }catch(e){ Rec.mr = new MediaRecorder(Rec.stream); }
+  Rec.chunks = []; Rec.transcript = '';
+  Rec.mr.ondataavailable = e => { if (e.data && e.data.size) Rec.chunks.push(e.data); };
+  Rec.mr.start(); Rec.t0 = Date.now();
+  if (S.settings.detectEnglish) startRecog();
+}
+function releaseMic(){ if (Rec.stream) Rec.stream.getTracks().forEach(t => t.stop()); Rec.stream = null; Rec.mr = null; }
+function recStop(){
+  return new Promise(res => {
+    const mr = Rec.mr;
+    if (!mr || mr.state === 'inactive') { releaseMic(); return res(null); }
+    mr.onstop = () => {
+      const type = (mr.mimeType || (Rec.chunks[0] && Rec.chunks[0].type) || 'audio/webm');
+      const blob = new Blob(Rec.chunks, {type}); const dur = (Date.now() - Rec.t0) / 1000;
+      releaseMic(); res({blob, dur, type});
+    };
+    try{ mr.stop(); }catch(e){ releaseMic(); res(null); }
+  });
+}
+function recCancel(){ try{ if (Rec.mr && Rec.mr.state !== 'inactive'){ Rec.mr.onstop = null; Rec.mr.stop(); } }catch(e){} releaseMic(); try{ Rec.recog && Rec.recog.abort(); }catch(e){} Rec.recog = null; }
+
+// optional, off by default: browser speech recognition, only used to notice clear English
+function startRecog(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  try{
+    const r = new SR(); r.lang = 'de-DE'; r.continuous = true; r.interimResults = true;
+    r.onresult = e => { let t=''; for (const x of e.results) t += x[0].transcript + ' '; Rec.transcript = t; };
+    r.onerror = () => {}; r.start(); Rec.recog = r;
+  }catch(e){ Rec.recog = null; }
+}
+function stopRecog(){
+  const r = Rec.recog; if (!r) return Promise.resolve('');
+  Rec.recog = null;
+  return new Promise(res => { let d=false; const fin=()=>{ if(!d){ d=true; res(Rec.transcript||''); } }; r.onend = fin; try{ r.stop(); }catch(e){ fin(); } setTimeout(fin, 1500); });
+}
+const EN_WORDS = new Set("the and is it it's its what yes my because want wanna like don't dont know please this that with are have has she they can do think eat should would your of to you i i'm im me we were there here how why where when very good no hello thank thanks".split(' '));
+const DE_WORDS = new Set('ich du er sie es wir ihr ja nein und ist das der die den dem ein eine einen mein meine dein deine nicht auch mit will mag essen haus ente danke bitte hallo gut sehr habe hast hat bist bin sind wie was wo warum weil gerne gern lecker schön toll super heißt heiße soll nimm'.split(' '));
+function isEnglish(t){
+  const w = String(t||'').toLowerCase().replace(/[^a-zäöüß' ]/g,' ').split(/\s+/).filter(Boolean);
+  let en=0, de=0; for (const x of w){ if (EN_WORDS.has(x)) en++; if (DE_WORDS.has(x)) de++; }
+  return en >= 2 && en > de * 2;
+}
+
+let AUDIO = null;
+function playItem(it, btn){
+  stopSpeaking();
+  if (AUDIO){ AUDIO.pause(); const prev = AUDIO._btn; AUDIO = null; if (prev){ prev.textContent = '▶'; if (prev === btn) return; } }
+  const a = new Audio(urlFor(it)); a._btn = btn; AUDIO = a;
+  if (btn) btn.textContent = '⏸';
+  a.onended = a.onpause = () => { if (btn) btn.textContent = '▶'; if (AUDIO === a) AUDIO = null; };
+  a.play().catch(() => { if (btn) btn.textContent = '▶'; });
+}
+function stopAll(){ stopSpeaking(); recCancel(); if (AUDIO){ AUDIO.pause(); AUDIO = null; } }
+
+async function saveRecording(r, ctx, prompt, english){
+  const it = {id:uid('r_'), kind:'rec', created:Date.now(), epId:ctx.ep.id, epTitle:fill(ctx.ep.title), prompt,
+    type:r.type || r.blob.type || 'audio/webm', dur:Math.round(r.dur*10)/10, english:!!english,
+    drawingId:ctx.pendingDrawing || null, buf:await r.blob.arrayBuffer()};
+  ctx.pendingDrawing = null;
+  try{ await DB.put(it); askPersist(); }catch(e){ console.warn('could not store recording', e); }
+  return it;
+}
+async function saveDrawing(blob, ctx, prompt){
+  const it = {id:uid('d_'), kind:'drawing', created:Date.now(), epId:ctx.ep.id, epTitle:fill(ctx.ep.title), prompt,
+    type:blob.type || 'image/jpeg', buf:await blob.arrayBuffer()};
+  try{ await DB.put(it); askPersist(); }catch(e){ console.warn('could not store drawing', e); }
+  return it;
+}
+
+/* ===================== episode engine ===================== */
+const ABORT = {abort:true};
+let CUR = null;
+const check = ctx => { if (ctx.aborted || CUR !== ctx) throw ABORT; };
+const waitClick = el => new Promise(r => el.addEventListener('click', r, {once:true}));
+function controls(html){ const c = $('#controls'); if (c) c.innerHTML = html; return c; }
+let CURLINE = '';
+function setLine(t){ CURLINE = t; const b = $('#btext'); if (b) b.innerHTML = rich(t); }
+async function sayLine(t){ setLine(t); await speak(t); }
+
+const SCENES = {
+  street:['☁️@sky1','☁️@sky2','🌳@l','🏡@r'], market:['⛱️@l','🧺@r','☁️@sky1'], house:['💡@sky3','🪴@l','🛋️@r'],
+  night:['🌙@sky1','⭐@sky2','✨@sky3'], pond:['☁️@sky1','🌾@l','🪷@r'], bath:['🫧@sky1','🫧@sky3','🛁@l','🧴@r'],
+  park:['☀️@sky1','🌳@l','🌸@r']
+};
+function setScene(name){
+  const st = $('#stage'); if (!st) return;
+  st.className = 'stage scene-' + (SCENES[name] ? name : 'street');
+  const pr = $('#props'); if (pr) pr.innerHTML = '';
+  const hp = $('#headprops'); if (hp) hp.innerHTML = '';
+  const held = $('#held'); if (held) held.hidden = true;
+  addProps(SCENES[name] || []);
+}
+function addProps(list){
+  const slots = ['r2','l2','sky2','sky3'];
+  (list || []).forEach((p, i) => {
+    const [e, pos] = String(p).split('@'); const where = pos || slots[i % slots.length];
+    if (where === 'head'){ const hp = $('#headprops'); if (hp) hp.innerHTML = `<span>${esc(e)}</span>`; return; }
+    const pr = $('#props'); if (!pr) return;
+    const old = pr.querySelector('.p-' + where); if (old) old.remove();
+    pr.insertAdjacentHTML('beforeend', `<span class="prop p-${where}">${esc(e)}</span>`);
+  });
+}
+function showHeld(it){
+  const h = $('#held'); if (!h) return;
+  h.src = urlFor(it); h.hidden = false; $('#stage').classList.add('has-pic');
+}
+
+function renderStage(ctx){
+  app.innerHTML = `<div class="screen ep">
+    <div class="topbar"><button class="iconbtn" id="exit" aria-label="Zurück">✕</button>
+      <div class="trail"><div class="trail-fill" id="trailFill"></div><span class="trail-paw" id="trailPaw">🐾</span></div></div>
+    <div class="stage scene-street" id="stage"><div id="props"></div>${capyHTML('neutral')}<img class="held" id="held" alt="" hidden></div>
+    <div class="bubble" id="bubble"><span id="btext"></span><button class="replay" id="replay" aria-label="Nochmal hören">🔁</button></div>
+    <div class="controls" id="controls"></div></div>`;
+  $('#exit').onclick = () => { ctx.aborted = true; stopAll(); $$('.overlay:not(.parent)').forEach(o => o.remove()); renderHome(); };
+  $('#replay').onclick = () => !Rec.mr && CURLINE && speak(CURLINE);
+  $('#capy').onclick = () => !Rec.mr && CURLINE && speak(CURLINE);
+}
+function setProgress(ctx){
+  const p = Math.round(ctx.i / ctx.ep.steps.length * 100);
+  const f = $('#trailFill'), paw = $('#trailPaw'); if (f) f.style.width = p + '%'; if (paw) paw.style.left = Math.max(4, p) + '%';
+}
+
+async function playEpisode(ep, opts={}){
+  stopAll();
+  const ctx = {ep, opts, aborted:false, i:0, pendingDrawing:null}; CUR = ctx;
+  renderStage(ctx);
+  setScene(ep.steps[0] && ep.steps[0].scene || 'street');
+  try{
+    for (ctx.i = 0; ctx.i < ep.steps.length; ctx.i++){ setProgress(ctx); await runStep(ep.steps[ctx.i], ctx); check(ctx); }
+    ctx.i = ep.steps.length; setProgress(ctx);
+    if (opts.onDone) opts.onDone();
+    if (opts.mini) { renderHome(); return; }
+    if (!S.done[ep.id]) { S.done[ep.id] = Date.now(); save(); }
+    renderEnd(ep);
+  }catch(e){
+    if (e !== ABORT){ console.error(e); setMood('confused'); setLine('Hoppla! Da ist etwas schiefgegangen.'); controls(`<button class="go" onclick="renderHome()">🏠 Nach Hause</button>`); }
+  }
+}
+async function runStep(st, ctx){
+  if (st.scene) setScene(st.scene);
+  if (st.props) addProps(st.props);
+  if (st.say != null) return doSay(st, ctx);
+  if (st.ask != null) return doAsk(st, ctx);
+  if (st.draw != null) return doDraw(st, ctx);
+  if (st.dressup != null) return doDress(st, ctx);
+  if (st.mission != null) return doMission(st, ctx);
+}
+async function weiter(ctx, extras=[]){
+  const c = controls(`${extras.length ? `<div class="row">${extras.map((x,i) => `<button class="soft" data-x="${i}">${x.label}</button>`).join('')}</div>` : ''}<button class="go" id="go">Weiter ➜</button>`);
+  extras.forEach((x, i) => { c.querySelector(`[data-x="${i}"]`).onclick = e => x.fn(e.currentTarget); });
+  await waitClick($('#go')); check(ctx);
+  if (AUDIO){ AUDIO.pause(); AUDIO = null; }
+}
+async function doSay(st, ctx){
+  controls(''); setMood(st.mood || 'neutral');
+  await sayLine(st.say); check(ctx);
+  await weiter(ctx);
+}
+async function doAsk(st, ctx){
+  controls(''); setMood(st.mood || 'neutral');
+  const q = fill(st.ask);
+  await sayLine(st.ask); check(ctx);
+  let res, triedEnglish = false;
+  while (true){
+    res = await recordUI(st, ctx, {showHints: triedEnglish}); check(ctx);
+    if (res.english && !triedEnglish){
+      triedEnglish = true; setMood('confused'); controls('');
+      await sayLine(pick(CONFUSED)); check(ctx);
+      continue;
+    }
+    break;
+  }
+  let val = null;
+  if (st.input){ val = await inputUI(st, ctx); check(ctx); }
+  setMood('happy'); controls('');
+  const reaction = (st.input && !val && st.reactNoInput) ? st.reactNoInput : (st.react ? pick(st.react) : pick(['Juhu! Danke!','Super! Danke, {kind}!','Wunderbar!']));
+  await sayLine(reaction); check(ctx);
+  await weiter(ctx, res.item ? [{label:'▶ Meine Stimme', fn:b => playItem(res.item)}] : []);
+}
+function recordUI(st, ctx, {showHints=false}={}){
+  return new Promise(resolve => {
+    const hints = (st.hints || []).map(fill);
+    controls(`<button class="mic" id="mic" aria-label="Aufnehmen">🎤</button>
+      <div class="mic-label" id="micLabel">Tippen und antworten!</div>
+      ${hints.length ? `<button class="soft" id="hintBtn">💡 Zauberwörter</button>
+      <div class="hints" id="hints" ${showHints ? '' : 'hidden'}>${hints.map((h,i) => `<button class="chip" data-i="${i}">${esc(h)}</button>`).join('')}</div>` : ''}`);
+    const mic = $('#mic'), label = $('#micLabel');
+    if (showHints) label.textContent = 'Psst... hier sind Zauberwörter! Tippen und nochmal antworten.';
+    const hb = $('#hintBtn'); if (hb) hb.onclick = () => { $('#hints').hidden = !$('#hints').hidden; };
+    $$('#hints .chip').forEach(ch => ch.onclick = () => { if (state !== 'rec') speak(hints[+ch.dataset.i]); });
+    let state = 'idle', timer = null, tick = null;
+    mic.onclick = async () => {
+      if (state === 'idle'){
+        state = 'starting'; stopSpeaking();
+        try{ await recStart(); }catch(e){ console.warn(e); state = 'failed'; return micFail(); }
+        if (ctx.aborted){ recCancel(); return; }
+        state = 'rec'; mic.classList.add('rec'); mic.textContent = '⏹'; setMood('listening');
+        const t0 = Date.now();
+        label.textContent = 'Ich höre zu... Tippen, wenn du fertig bist.';
+        tick = setInterval(() => { label.textContent = 'Ich höre zu... ' + Math.floor((Date.now()-t0)/1000) + ' s · Tippen = fertig'; }, 500);
+        timer = setTimeout(() => mic.onclick(), 45000);
+      } else if (state === 'rec'){
+        state = 'saving'; clearTimeout(timer); clearInterval(tick);
+        mic.classList.remove('rec'); mic.textContent = '⏳'; mic.disabled = true;
+        const [r, transcript] = await Promise.all([recStop(), stopRecog()]);
+        if (ctx.aborted) return;
+        if (!r || r.dur < 0.7 || !r.blob.size){
+          state = 'idle'; mic.disabled = false; mic.textContent = '🎤'; setMood('surprised');
+          label.textContent = 'Hoppla, das war ganz kurz! Nochmal tippen und sprechen.'; return;
+        }
+        const english = S.settings.detectEnglish && isEnglish(transcript);
+        const item = await saveRecording(r, ctx, plain(st.ask), english);
+        resolve({item, english});
+      }
+    };
+    function micFail(){
+      setMood('worried');
+      sayLine('Hmm... Ich kann dich nicht hören. Sag es einfach ganz laut!');
+      label.textContent = '(Das Mikrofon geht gerade nicht. Frag Mama oder Papa.)';
+      mic.outerHTML = `<button class="go" id="saidIt">✅ Ich hab's laut gesagt!</button>`;
+      $('#saidIt').onclick = () => resolve({skipped:true});
+    }
+  });
+}
+function inputUI(st, ctx){
+  return new Promise(async resolve => {
+    setMood('neutral'); controls('');
+    await sayLine(st.inputPrompt || 'Schreibst du es auf?');
+    if (ctx.aborted) return;
+    const cur = st.input === 'capyName' ? S.capy.name : st.input === 'duckName' ? S.names.duck : S.names.house;
+    controls(`<input class="nameinput" id="nameIn" maxlength="24" value="${esc(cur)}" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="✏️">
+      <div class="row"><button class="go" id="ok">OK ✓</button>${st.inputOptional ? '<button class="soft" id="skip">Später</button>' : ''}</div>`);
+    const inp = $('#nameIn'); setTimeout(() => inp.focus(), 50);
+    const done = () => {
+      const v = inp.value.trim().replace(/\s+/g, ' ');
+      if (!v && !st.inputOptional){ inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); return; }
+      if (v){
+        if (st.input === 'capyName') S.capy.name = v; else if (st.input === 'duckName') S.names.duck = v; else S.names.house = v;
+        save();
+      }
+      inp.blur(); resolve(v);
+    };
+    $('#ok').onclick = done; inp.onkeydown = e => { if (e.key === 'Enter') done(); };
+    const sk = $('#skip'); if (sk) sk.onclick = () => resolve('');
+  });
+}
+async function doDraw(st, ctx){
+  controls(''); setMood(st.mood || 'happy');
+  await sayLine(st.draw); check(ctx);
+  controls(`<button class="go" id="go">🎨 Malen!</button>`);
+  await waitClick($('#go')); check(ctx);
+  const blob = await openDrawer(st.draw); check(ctx);
+  const it = await saveDrawing(blob, ctx, plain(st.draw));
+  if (st.saveAs === 'house') S.houseDrawing = it.id;
+  if (st.gift) { S.gifts.push(it.id); S.gifts = S.gifts.slice(-12); }
+  save();
+  ctx.pendingDrawing = it.id;
+  showHeld(it); setMood('surprised'); controls('');
+  await sayLine(pick(st.react || 'Wow! Das ist wunderschön!')); check(ctx);
+  setMood('happy');
+  await weiter(ctx);
+}
+async function doDress(st, ctx){
+  controls(''); setMood(st.mood || 'happy');
+  await sayLine(st.dressup); check(ctx);
+  controls(`<button class="go" id="go">👒 Los geht's!</button>`);
+  await waitClick($('#go')); check(ctx);
+  await openDesigner(); check(ctx);
+  refreshCapy(); setMood('happy'); controls('');
+  await sayLine(pick(st.react || 'Ich sehe toll aus!')); check(ctx);
+  await weiter(ctx);
+}
+async function doMission(st, ctx){
+  controls(''); setMood(st.mood || 'happy');
+  await sayLine('Deine Mission: ' + st.mission); check(ctx);
+  setLine(st.mission + ' *„' + st.phrase + '“*');
+  controls(`<div class="mission"><div class="m-head">🕵️ Geheime Mission</div><div>${rich(st.mission)}</div>
+    <div class="m-phrase">„${esc(fill(st.phrase))}“</div><button class="soft" id="hear">🔊 Anhören</button></div>
+    <button class="go" id="go">👍 Mach ich!</button>`);
+  $('#hear').onclick = () => speak(st.phrase);
+  speak(st.phrase);
+  await waitClick($('#go')); check(ctx);
+  const id = 'm_' + ctx.ep.id + '_' + ctx.i;
+  if (!S.missions.some(m => m.id === id && !m.reported)){
+    S.missions = S.missions.filter(m => m.id !== id);
+    S.missions.push({id, epId:ctx.ep.id, person:st.person || '', phrase:fill(st.phrase), ask:st.ask || '', hints:st.hints || [], react:st.react || '', created:Date.now()});
+    save();
+  }
+  setMood('happy'); controls('');
+  await sayLine('Super! Wenn du fertig bist, komm zurück und erzähl mir alles!'); check(ctx);
+  await weiter(ctx);
+}
+
+function runMission(m){
+  playEpisode({id:'mission:' + m.id, title:'Mission' + (m.person ? ': ' + m.person : ''), emoji:'📮', steps:[
+    {scene:'street', mood:'surprised', say:'Agentin {kind}! Du bist zurück!'},
+    {mood:'neutral', say:'Deine Mission war: *„' + m.phrase + '“*'},
+    {mood:'neutral', ask:m.ask || 'Erzähl! Was ist passiert?', hints:m.hints, react:m.react || 'Wow! Danke, {kind}!'},
+    {mood:'happy', say:'Mission erledigt! Du bist die beste Geheim-Agentin der Welt.'}
+  ]}, {mini:true, onDone:() => { m.reported = Date.now(); save(); }});
+}
+function runGift(){
+  playEpisode({id:'gift', title:'Ein Geschenk für {name}', emoji:'🎁', steps:[
+    {scene:'house', mood:'surprised', say:'Du willst mir etwas malen? Für *mich*?!'},
+    {mood:'happy', draw:'Mal ein Geschenk für {name}!', gift:true, react:['Ist das für mich?! Oh, danke!','Wow! Das ist das schönste Geschenk der Welt!']},
+    {mood:'neutral', ask:pick(['Was ist das?','Erzähl mir: Was hast du gemalt?','Oh! Was ist das denn?']), hints:['Das ist ein ...','Das ist eine ...','Für dich!'],
+      react:['Ooooh! Das hänge ich gleich an meine Wand!','Das wollte ich schon immer haben!']},
+    {mood:'neutral', ask:pick(['Und was mache ich damit?','Welche Farbe magst du am liebsten?','Wo soll ich es hinstellen?']), hints:['Du kannst damit ...','Ich mag Blau.','In dein Zimmer!'],
+      react:['Gute Idee! Danke, {kind}!','Hihi, perfekt!']}
+  ]}, {mini:true});
+}
+function runDress(){
+  playEpisode({id:'dress', title:'Anziehen', emoji:'👒', steps:[
+    {scene:'house', dressup:'Juhu! Neue Kleider? Mach mich schick!', react:'Oh, wie schick!'},
+    {mood:'neutral', ask:'Wie sehe ich aus?', hints:['Du siehst toll aus!','Du hast einen Hut.','Dein Schal ist rot.','Du bist lustig!'],
+      react:['Danke! Ich fühle mich wie ein König!','Hihi! Jetzt gehe ich spazieren und alle sagen: Ooooh!']}
+  ]}, {mini:true});
+}
+
+/* ===================== dress-up screen ===================== */
+function openDesigner(){
+  return new Promise(resolve => {
+    const draft = JSON.parse(JSON.stringify(S.capy)); draft.acc = draft.acc || [];
+    let tab = 'fell';
+    const ov = document.createElement('div'); ov.className = 'overlay designer'; document.body.appendChild(ov);
+    ov.innerHTML = `<h2 style="text-align:center">👒 Mach mich schick!</h2>
+      <div class="stage scene-house d-stage" id="dStage"></div>
+      <div class="tabs" id="dTabs">${[['fell','🎨 Fell'],['hut','🎩 Hut'],['schal','🧣 Schal'],['extra','✨ Extras']].map(([k,l]) => `<button data-t="${k}">${l}</button>`).join('')}</div>
+      <div id="dOpts"></div>
+      <div style="display:flex;justify-content:center;margin:6px 0 10px"><button class="go" id="dDone">Fertig ✓</button></div>`;
+    const preview = (mood='happy') => {
+      const m = MOODS[mood];
+      $('#dStage', ov).innerHTML = `<div class="capy live" data-mood="${mood}" data-e="${m.e}" data-m="${m.m}" data-b="${m.b}">${capySVG(draft)}</div>`;
+    };
+    const say = word => { speak(word + (Math.random() < .3 ? '! ' + pick(['Schick!','Ooh!','Gefällt mir!','Hihi!']) : '!')); };
+    const colorRow = (key, cur) => `<div class="colors-row">${Object.entries(COLORS).map(([k,v]) => `<button data-c="${key}:${k}" class="${cur===k?'sel':''}" style="background:${v.c}" aria-label="${v.l}"></button>`).join('')}</div>`;
+    const opts = () => {
+      let h = '';
+      if (tab === 'fell') h = `<div class="opts">${Object.entries(FELL).map(([k,v]) => `<button class="opt ${draft.body===k?'sel':''}" data-body="${k}"><span class="sw" style="background:${v.c}"></span>${v.l}</button>`).join('')}</div>`;
+      if (tab === 'hut') h = `<div class="opts">${Object.entries(HATS).map(([k,v]) => `<button class="opt ${draft.hat===k?'sel':''}" data-hat="${k}"><span class="big">${v.e}</span>${v.l}</button>`).join('')}</div>
+        ${draft.hat !== 'none' ? `<div class="sublabel">Farbe</div>${colorRow('hatColor', draft.hatColor)}` : ''}`;
+      if (tab === 'schal') h = `<div class="opts">${Object.entries(SCARVES).map(([k,v]) => `<button class="opt ${draft.scarf===k?'sel':''}" data-scarf="${k}"><span class="big">${v.e}</span>${v.l}</button>`).join('')}</div>
+        ${draft.scarf !== 'none' ? `<div class="sublabel">Farbe</div>${colorRow('scarfColor', draft.scarfColor)}` : ''}`;
+      if (tab === 'extra') h = `<div class="opts">${Object.entries(ACCS).map(([k,v]) => `<button class="opt ${draft.acc.includes(k)?'sel':''}" data-acc="${k}"><span class="big">${v.e}</span>${v.l}</button>`).join('')}</div>`;
+      $('#dOpts', ov).innerHTML = h;
+      $$('#dTabs button', ov).forEach(b => b.classList.toggle('sel', b.dataset.t === tab));
+    };
+    ov.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const d = b.dataset;
+      if (d.t){ tab = d.t; opts(); return; }
+      if (d.body){ draft.body = d.body; say(FELL[d.body].l); }
+      else if (d.hat){ draft.hat = d.hat; say(HATS[d.hat].l); }
+      else if (d.scarf){ draft.scarf = d.scarf; say(SCARVES[d.scarf].l); }
+      else if (d.acc){ const i = draft.acc.indexOf(d.acc); if (i >= 0) draft.acc.splice(i,1); else { draft.acc.push(d.acc); say(ACCS[d.acc].l); } }
+      else if (d.c){ const [key, col] = d.c.split(':'); draft[key] = col; say(COLORS[col].l); }
+      else if (b.id === 'dDone'){ S.capy = Object.assign(S.capy, draft); save(); ov.remove(); resolve(); return; }
+      else return;
+      preview('happy'); opts();
+    });
+    preview('happy'); opts();
+  });
+}
+
+/* ===================== drawing pad ===================== */
+function openDrawer(prompt){
+  return new Promise(resolve => {
+    const PAL = ['#2a1a10','#8a5a35','#e84a4a','#ff9a1f','#ffd23f','#43a85a','#22b8a8','#3a7ff0','#8e5cf2','#ff78b2','#9a9a9a','#ffffff'];
+    const ov = document.createElement('div'); ov.className = 'overlay drawer'; document.body.appendChild(ov);
+    ov.innerHTML = `<div class="dr-top">${rich(prompt)}</div>
+      <div class="dr-canvas-wrap"><canvas class="paper" id="cv"></canvas></div>
+      <div class="tools">
+        <div class="pal">${PAL.map((c,i) => `<button data-col="${c}" class="${i===0?'sel':''}" style="background:${c}" aria-label="Farbe"></button>`).join('')}</div>
+        <div class="t2">
+          <button data-size="4" aria-label="dünn"><span class="dot" style="width:6px;height:6px"></span></button>
+          <button data-size="10" class="sel" aria-label="mittel"><span class="dot" style="width:12px;height:12px"></span></button>
+          <button data-size="22" aria-label="dick"><span class="dot" style="width:22px;height:22px"></span></button>
+          <button id="eraser" aria-label="Radiergummi">🧽</button>
+          <button id="undo" aria-label="Zurück">↩️</button>
+          <button id="clear" aria-label="Alles weg">🗑️</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center"><button class="go" id="drDone">Fertig ✓</button></div>`;
+    const cv = $('#cv', ov), g = cv.getContext('2d');
+    const wrapW = Math.min($('.dr-canvas-wrap', ov).clientWidth || 340, 560);
+    let W = wrapW, H = Math.round(W * .75);
+    const maxH = Math.round(window.innerHeight * .52); if (H > maxH){ H = maxH; W = Math.round(H / .75); }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    g.scale(dpr, dpr); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.lineCap = 'round'; g.lineJoin = 'round';
+    let color = PAL[0], size = 10, erasing = false, drawing = false, last = null; const undo = [];
+    const pt = e => { const r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left) * W / r.width, y:(e.clientY - r.top) * H / r.height}; };
+    const snap = () => { try{ undo.push(g.getImageData(0, 0, cv.width, cv.height)); if (undo.length > 8) undo.shift(); }catch(e){} };
+    const stroke = (a, b) => { g.strokeStyle = erasing ? '#fff' : color; g.lineWidth = erasing ? size * 2 : size; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); };
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){} snap(); drawing = true; last = pt(e); stroke(last, {x:last.x + .01, y:last.y}); });
+    cv.addEventListener('pointermove', e => {
+      if (!drawing) return; e.preventDefault();
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      for (const ev of (evs.length ? evs : [e])){ const p = pt(ev); stroke(last, p); last = p; }
+    });
+    const end = () => { drawing = false; };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    ov.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.col){ color = b.dataset.col; erasing = false; $$('.pal button', ov).forEach(x => x.classList.toggle('sel', x === b)); $('#eraser', ov).classList.remove('sel'); }
+      else if (b.dataset.size){ size = +b.dataset.size; $$('[data-size]', ov).forEach(x => x.classList.toggle('sel', x === b)); }
+      else if (b.id === 'eraser'){ erasing = !erasing; b.classList.toggle('sel', erasing); }
+      else if (b.id === 'undo'){ const d = undo.pop(); if (d) g.putImageData(d, 0, 0); }
+      else if (b.id === 'clear'){ snap(); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); }
+      else if (b.id === 'drDone'){
+        b.disabled = true;
+        cv.toBlob(bl => { ov.remove(); if (bl) resolve(bl); else { fetch(cv.toDataURL('image/png')).then(r => r.blob()).then(resolve); } }, 'image/jpeg', .85);
+      }
+    });
+  });
+}
+
+/* ===================== screens ===================== */
+function titleText(){ return `${S.capy.name || 'Capybara'} & ${S.childName || ''}`; }
+function renderHome(){
+  CUR = null; stopAll();
+  const eps = allEps(), ni = nextEpisodeIndex(), nm = esc(S.capy.name || 'Capybara');
+  const fresh = !S.done[eps[0].id] && !S.capy.name;
+  let main = '', mood = 'neutral';
+  if (ni === -1) main = `<div class="card-main"><span class="em">🌟</span><span><b>Alle Folgen gesehen!</b><br><small>Bald gibt es neue Abenteuer mit ${nm}.</small></span></div>`;
+  else if (isUnlocked(ni)){ const ep = eps[ni];
+    main = `<button class="card-main" id="goEp"><span class="em">${esc(ep.emoji || '⭐')}</span><span><small>Folge ${ni+1}</small><br><b>${esc(fill(ep.title))}</b></span><span class="play">▶</span></button>`; }
+  else { mood = 'sleepy'; main = `<div class="card-main"><span class="em">😴</span><span><b>${nm} schläft gerade.</b><br><small>Morgen geht die Geschichte weiter!</small></span></div>`; }
+  const pending = S.missions.filter(m => !m.reported);
+  const missions = pending.map(m => `<button class="card-main mission-card" data-m="${esc(m.id)}"><span class="em">📮</span><span><small>Geheime Mission</small><br><b>${esc(m.person || 'Mission')}: „${esc(m.phrase)}“</b></span><span class="play" style="background:#e6b84f;box-shadow:0 4px 0 #b98d2c">🎤</span></button>`).join('');
+  const greet = fresh ? 'Psst! Hallo? Ich bin neu hier... Hilfst du mir?' : mood === 'sleepy' ? 'Zzzz... Melone... Zzzz...' : pick(GREETINGS);
+  app.innerHTML = `<div class="screen home">
+    <div class="topbar"><div class="logo" id="logo">🌿 <span>${esc(titleText())}</span></div></div>
+    <div class="stage scene-house" id="stage"><div class="wall" id="wall"><span id="wallHouse"></span><span class="gifts" id="wallGifts"></span></div>
+      <div id="props"></div>${capyHTML(mood)}</div>
+    <div class="bubble" id="bubble"><span id="btext"></span><button class="replay" id="replay" aria-label="Nochmal hören">🔁</button></div>
+    <div class="home-main">${fresh ? `<button class="card-main" id="goEp"><span class="em">🧳</span><span><b>Los geht's!</b><br><small>Folge 1</small></span><span class="play">▶</span></button>` : main}${missions}</div>
+    <div class="grid4">
+      <button class="tile" data-go="dress"><span>👒</span>Anziehen</button>
+      <button class="tile" data-go="gift"><span>🎨</span>Malen</button>
+      <button class="tile" data-go="diary"><span>📔</span>Tagebuch</button>
+      <button class="tile" data-go="eps"><span>📺</span>Folgen</button>
+    </div></div>`;
+  setLine(greet);
+  addProps(fresh ? ['🧳@r2'] : ['🪴@l']);
+  const ge = $('#goEp'); if (ge) ge.onclick = () => playEpisode(eps[fresh ? 0 : ni]);
+  $$('[data-m]').forEach(b => b.onclick = () => { const m = S.missions.find(x => x.id === b.dataset.m); if (m) runMission(m); });
+  $$('[data-go]').forEach(b => b.onclick = () => ({dress:runDress, gift:runGift, diary:renderDiary, eps:renderEpisodes})[b.dataset.go]());
+  $('#replay').onclick = () => speak(CURLINE);
+  $('#capy').onclick = () => {
+    if (fresh){ speak(CURLINE); return; }
+    const lines = IDLE_LINES.filter(l => !l.includes('{duck}') || S.names.duck);
+    setMood(pick(['happy','surprised','happy'])); sayLine(pick(lines)).then(() => setMood(mood === 'sleepy' ? 'sleepy' : 'neutral'));
+  };
+  wireLongPress($('#logo'), openParent);
+  loadWall();
+}
+async function loadWall(){
+  const get = id => id ? DB.get(id).catch(() => null) : null;
+  const h = await get(S.houseDrawing);
+  if (h && $('#wallHouse')) $('#wallHouse').innerHTML = `<img class="frame house" src="${urlFor(h)}" alt="">`;
+  for (const id of S.gifts.slice(-2)){
+    const it = await get(id);
+    if (it && $('#wallGifts')) $('#wallGifts').insertAdjacentHTML('beforeend', `<img class="frame gift" src="${urlFor(it)}" alt="">`);
+  }
+}
+function wireLongPress(el, fn, ms=1500){
+  if (!el) return; let t = null;
+  const clear = () => { if (t){ clearTimeout(t); t = null; } };
+  el.addEventListener('pointerdown', () => { clear(); t = setTimeout(() => { t = null; fn(); }, ms); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => el.addEventListener(ev, clear));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+function renderEnd(ep){
+  const eps = allEps(), i = eps.findIndex(e => e.id === ep.id), next = eps[i+1];
+  app.innerHTML = `<div class="screen end">
+    <div class="topbar"><div class="logo">🌿 <span>${esc(titleText())}</span></div></div>
+    <div class="stage scene-house" id="stage"><div id="props"></div>${capyHTML('happy')}</div>
+    <div class="end-text"><h1>✨ Ende von Folge ${i+1} ✨</h1>
+      <p>${esc(S.capy.name || 'Capy')} ist so froh, dass es dich gibt!</p>
+      ${next ? `<p class="teaser">Nächstes Mal: ${esc(next.emoji || '⭐')} … Fortsetzung folgt!</p>` : '<p class="teaser">Fortsetzung folgt …</p>'}</div>
+    <div class="row" style="margin-top:8px"><button class="go" id="home">🏠 Nach Hause</button><button class="soft" id="diary">📔 Tagebuch</button></div></div>`;
+  $('#home').onclick = renderHome; $('#diary').onclick = renderDiary;
+  const st = $('#stage');
+  for (let k = 0; k < 22; k++){
+    const s = document.createElement('span'); s.className = 'confetti'; s.textContent = pick(['💛','🧡','💚','💙','💜','⭐','🍉','🌽']);
+    s.style.left = Math.random()*100 + '%'; s.style.animationDuration = (2.5 + Math.random()*2.5) + 's'; s.style.animationDelay = Math.random()*1.5 + 's';
+    st.appendChild(s);
+  }
+}
+function renderEpisodes(){
+  const eps = allEps();
+  app.innerHTML = `<div class="screen">
+    <div class="topbar"><button class="iconbtn" id="back" aria-label="Zurück">←</button><h2>📺 Alle Folgen</h2></div>
+    <div class="list">${eps.map((e,i) => {
+      const done = !!S.done[e.id], open = isUnlocked(i);
+      const state = done ? '🔁' : open ? '▶' : '🔒';
+      return `<button class="ep-card ${!done && !open ? 'locked' : ''}" data-i="${i}" ${!done && !open ? 'disabled' : ''}>
+        <span class="em">${done || open ? esc(e.emoji || '⭐') : '❔'}</span>
+        <span><small style="color:var(--soft)">Folge ${i+1}</small><br><b>${done || open ? esc(fill(e.title)) : (S.done[eps[i-1]?.id] ? 'Kommt morgen!' : '???')}</b></span>
+        <span class="state">${state}</span></button>`; }).join('')}</div></div>`;
+  $('#back').onclick = renderHome;
+  $$('.ep-card').forEach(b => b.onclick = () => playEpisode(eps[+b.dataset.i]));
+}
+async function renderDiary(){
+  stopAll();
+  app.innerHTML = `<div class="screen">
+    <div class="topbar"><button class="iconbtn" id="back" aria-label="Zurück">←</button><h2>📔 Tagebuch</h2></div>
+    <p style="margin:0 4px 6px;color:var(--soft)">${esc(S.capy.name || 'Capy')} hört deine Stimme so gern!</p>
+    <div class="list" id="dlist"><div class="empty">…</div></div></div>`;
+  $('#back').onclick = renderHome;
+  let items = [];
+  try{ items = await DB.all(); }catch(e){}
+  items.sort((a,b) => b.created - a.created);
+  const byId = Object.fromEntries(items.map(i => [i.id, i]));
+  const linked = new Set(items.filter(i => i.drawingId).map(i => i.drawingId));
+  const shown = items.filter(i => i.kind === 'rec' || (i.kind === 'drawing' && !linked.has(i.id)));
+  const list = $('#dlist'); if (!list) return;
+  if (!shown.length){ list.innerHTML = `<div class="empty">Noch leer!<br>Hier sammeln wir alles, was du ${esc(S.capy.name || 'Capy')} erzählst. 💛</div>`; return; }
+  let html = '', lastDay = '';
+  for (const it of shown){
+    const d = new Date(it.created).toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long'});
+    if (d !== lastDay){ html += `<div class="day">${esc(d)}</div>`; lastDay = d; }
+    if (it.kind === 'rec'){
+      const pic = it.drawingId && byId[it.drawingId] ? `<img src="${urlFor(byId[it.drawingId])}" alt="">` : '';
+      html += `<div class="entry"><button class="playbtn" data-id="${it.id}" aria-label="Abspielen">▶</button><div class="q">${esc(it.prompt)}</div>${pic}</div>`;
+    } else {
+      html += `<div class="entry" style="flex-direction:column;align-items:stretch"><div class="q">🎨 ${esc(it.prompt)}</div><img class="pic-only" src="${urlFor(it)}" alt=""></div>`;
+    }
+  }
+  list.innerHTML = html;
+  $$('.playbtn', list).forEach(b => b.onclick = () => playItem(byId[b.dataset.id], b));
+}
+
+/* ===================== hidden parent page (long-press the logo) ===================== */
+function fmtDate(ts){ return new Date(ts).toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'}); }
+function extFor(type){ return /mp4|m4a|aac/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : /png/.test(type) ? 'png' : /jpe?g/.test(type) ? 'jpg' : 'webm'; }
+function download(name, blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+function b64(buf){ const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(s){ const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+
+async function openParent(){
+  stopAll(); CUR = null;
+  let ov = $('#parentOv');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'parentOv'; ov.className = 'overlay parent'; document.body.appendChild(ov); }
+  let items = []; try{ items = await DB.all(); }catch(e){}
+  items.sort((a,b) => b.created - a.created);
+  const recs = items.filter(i => i.kind === 'rec'), draws = items.filter(i => i.kind === 'drawing');
+  const totalMin = recs.reduce((s,r) => s + (r.dur || 0), 0) / 60;
+  const week = recs.filter(r => r.created > Date.now() - 7*864e5).length;
+  const eps = allEps();
+  loadVoices(); const de = germanVoices();
+  let est = ''; try{ if (navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); est = `Using about ${(e.usage/1048576).toFixed(1)} MB of storage.`; } }catch(e){}
+  let persisted = null; try{ persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null; }catch(e){}
+  ov.innerHTML = `
+  <div style="display:flex;align-items:center;justify-content:space-between"><h1>Parent page</h1><button class="primary" id="pClose">Back to ${esc(S.childName)}'s app</button></div>
+  <p class="muted">Only you see this (long-press the logo to get here). Nothing here is shown to ${esc(S.childName)}.</p>
+
+  <section><h2>🎙️ Recordings</h2>
+    <p>${recs.length} recordings · about ${totalMin.toFixed(1)} min of speaking · ${week} in the last 7 days</p>
+    ${recs.length ? '' : '<p class="muted">No recordings yet.</p>'}
+    ${recs.map(r => `<div class="prow">
+      <div><b>${esc(fmtDate(r.created))}</b> · ${esc(r.epTitle || '')} <span class="muted">(${r.dur || '?'} s)</span>${r.english ? ' <span class="tag">sounded like English</span>' : ''}<br><span class="muted">${esc(r.prompt || '')}</span></div>
+      <audio controls preload="none" src="${urlFor(r)}"></audio>
+      <div class="acts"><button data-dl="${r.id}">Download</button><button class="danger" data-del="${r.id}">Delete</button></div></div>`).join('')}
+  </section>
+
+  <section><h2>🎨 Drawings</h2>
+    ${draws.length ? `<div class="grid">${draws.map(d => `<figure><img src="${urlFor(d)}" alt=""><figcaption>${esc(fmtDate(d.created))}<br>${esc(d.prompt || '')}</figcaption>
+      <div class="acts"><button data-dl="${d.id}">Save</button><button class="danger" data-del="${d.id}">Delete</button></div></figure>`).join('')}</div>` : '<p class="muted">No drawings yet.</p>'}
+  </section>
+
+  <section><h2>📺 Episodes</h2>
+    <table>${eps.map((e,i) => `<tr><td>${i+1}. ${esc(e.emoji || '')} ${esc(fill(e.title))}${i >= EPISODES.length ? ' <span class="tag">added by you</span>' : ''}</td>
+      <td class="muted">${S.done[e.id] ? 'watched ' + esc(fmtDate(S.done[e.id])) : isUnlocked(i) ? 'ready' : 'locked'}</td></tr>`).join('')}</table>
+    <label>New episodes unlock
+      <select id="pUnlock"><option value="daily" ${S.settings.unlock==='daily'?'selected':''}>one per day (the day after finishing the previous one)</option>
+      <option value="instant" ${S.settings.unlock==='instant'?'selected':''}>right after finishing the previous one</option></select></label>
+    <label><input type="checkbox" id="pUnlockAll" ${S.settings.unlockAll?'checked':''}> Unlock all episodes</label>
+    <div class="acts"><button id="pNextNow">Unlock the next episode now</button><button id="pClearMissions">Clear open missions (${S.missions.filter(m=>!m.reported).length})</button><button class="danger" id="pResetProg">Restart story from episode 1</button></div>
+    <p class="muted">Restarting keeps recordings, drawings, names and the capybara's look.</p>
+  </section>
+
+  <section><h2>⚙️ Settings</h2>
+    <label>Child's name <input type="text" id="pChild" value="${esc(S.childName)}"></label>
+    <label>Capybara's name <input type="text" id="pCapy" value="${esc(S.capy.name)}"></label>
+    <label>Duck's name <input type="text" id="pDuck" value="${esc(S.names.duck)}"></label>
+    <label>House name <input type="text" id="pHouse" value="${esc(S.names.house)}"></label>
+    <label>German voice
+      <select id="pVoice"><option value="">Automatic</option>${de.map(v => `<option value="${esc(v.voiceURI)}" ${S.settings.voice===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
+    ${de.length ? '' : `<p class="muted">⚠️ No German voice found on this device. iPhone/iPad: Settings → Accessibility → Spoken Content → Voices → German. Android: Settings → Text-to-speech → Google → install German. Voices sometimes appear only after reloading.</p>`}
+    <label>Speed <input type="range" id="pRate" min="0.6" max="1.2" step="0.05" value="${S.settings.rate}"> <span id="pRateV">${S.settings.rate}</span></label>
+    <label>Pitch <input type="range" id="pPitch" min="0.8" max="1.6" step="0.05" value="${S.settings.pitch}"> <span id="pPitchV">${S.settings.pitch}</span></label>
+    <button id="pTest">▶ Test voice</button>
+    <label style="margin-top:14px"><input type="checkbox" id="pDetect" ${S.settings.detectEnglish?'checked':''}> Notice English answers (experimental)</label>
+    <p class="muted">When on, the browser's speech recognition listens along while she records. If an answer is clearly English, the capybara looks confused, asks “Auf Deutsch?” and shows helper words — once per question; the second try always counts. Recognition audio goes to the browser's service (Google in Chrome, Apple in Safari). It doesn't work in every browser; if it fails, every answer simply counts. Off by default. With it off, English answers are accepted too, and the 💡 Zauberwörter button is always there to help.</p>
+    <button class="primary" id="pSave">Save settings</button>
+  </section>
+
+  <section><h2>➕ Add episodes</h2>
+    <p class="muted">Paste an episode (or a list of episodes) as JSON and press Add. They're saved on this device and play after the built-in ones. Step types: <b>say</b>, <b>ask</b> (+ hints, react), <b>draw</b>, <b>dressup</b>, <b>mission</b>. Placeholders: {name}, {kind}, {duck}, {house}. Words in *stars* get highlighted. You can also edit the EPISODES list at the top of the HTML file — that's documented there too.</p>
+    <textarea id="pJson" spellcheck="false" placeholder="Paste episode JSON here"></textarea>
+    <div class="acts" style="margin-top:6px"><button id="pTpl">Insert example</button><button class="primary" id="pAdd">Add episode</button></div>
+    <p id="pMsg" class="muted"></p>
+    ${(S.custom||[]).length ? `<table>${S.custom.map((e,i) => `<tr><td>${esc(e.emoji||'')} ${esc(e.title)} <span class="muted">(${esc(e.id)})</span></td><td><div class="acts"><button data-edit="${i}">Copy to box</button><button class="danger" data-rm="${i}">Remove</button></div></td></tr>`).join('')}</table>` : ''}
+  </section>
+
+  <section><h2>💾 Backup</h2>
+    <p class="muted">Everything lives only in this browser on this device. ${esc(est)} ${persisted === true ? 'Storage is marked persistent.' : ''}
+      On iPhone, Safari can clear data of websites you haven't opened for a while — use <b>Share → Add to Home Screen</b> and open the app from there, and download a backup now and then.</p>
+    <div class="acts"><button class="primary" id="pExport">Download backup</button><label class="btn" style="margin:0">Restore backup <input type="file" id="pImport" accept="application/json,.json" hidden></label></div>
+  </section>
+
+  <section><h2>Danger zone</h2>
+    <button class="danger" id="pWipe">Delete everything (recordings, drawings, progress)</button>
+  </section>`;
+  ov.scrollTop = 0;
+  const reopen = () => openParent();
+  $('#pClose', ov).onclick = () => { ov.remove(); renderHome(); };
+  $$('[data-del]', ov).forEach(b => b.onclick = async () => {
+    if (!confirm('Delete this for good?')) return;
+    const id = b.dataset.del; await DB.del(id).catch(()=>{});
+    if (S.houseDrawing === id) S.houseDrawing = null; S.gifts = S.gifts.filter(g => g !== id); save(); reopen();
+  });
+  $$('[data-dl]', ov).forEach(b => b.onclick = () => {
+    const it = items.find(i => i.id === b.dataset.dl); if (!it) return;
+    const d = new Date(it.created), stamp = dayKey(it.created) + '_' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0');
+    download(`${(S.childName||'capy').toLowerCase()}-${stamp}.${extFor(it.type)}`, new Blob([it.buf], {type:it.type}));
+  });
+  $('#pUnlock', ov).onchange = e => { S.settings.unlock = e.target.value; save(); reopen(); };
+  $('#pUnlockAll', ov).onchange = e => { S.settings.unlockAll = e.target.checked; save(); reopen(); };
+  $('#pNextNow', ov).onclick = () => {
+    const ni = nextEpisodeIndex(); if (ni <= 0) { alert('The next episode is already available.'); return; }
+    const prev = eps[ni-1].id; if (S.done[prev] && dayKey(S.done[prev]) === dayKey(Date.now())) S.done[prev] -= 864e5;
+    save(); reopen();
+  };
+  $('#pClearMissions', ov).onclick = () => { S.missions = S.missions.filter(m => m.reported); save(); reopen(); };
+  $('#pResetProg', ov).onclick = () => { if (!confirm('Start the story again from episode 1?')) return; S.done = {}; S.missions = []; save(); reopen(); };
+  $('#pRate', ov).oninput = e => $('#pRateV', ov).textContent = e.target.value;
+  $('#pPitch', ov).oninput = e => $('#pPitchV', ov).textContent = e.target.value;
+  const readSettings = () => {
+    S.childName = $('#pChild', ov).value.trim() || 'Avery';
+    S.capy.name = $('#pCapy', ov).value.trim(); S.names.duck = $('#pDuck', ov).value.trim(); S.names.house = $('#pHouse', ov).value.trim();
+    S.settings.voice = $('#pVoice', ov).value; S.settings.rate = +$('#pRate', ov).value; S.settings.pitch = +$('#pPitch', ov).value;
+    S.settings.detectEnglish = $('#pDetect', ov).checked;
+  };
+  $('#pTest', ov).onclick = () => { readSettings(); speak('Hallo {kind}! Ich bin {name}. Ich liebe Melone!'); };
+  $('#pSave', ov).onclick = () => { readSettings(); save(); reopen(); };
+  $('#pTpl', ov).onclick = () => { $('#pJson', ov).value = JSON.stringify(EPISODE_TEMPLATE, null, 2); };
+  $('#pAdd', ov).onclick = () => {
+    const msg = $('#pMsg', ov);
+    try{
+      let data = JSON.parse($('#pJson', ov).value); if (!Array.isArray(data)) data = [data];
+      const ids = new Set(allEps().map(e => e.id));
+      data.forEach(o => {
+        if (!o || typeof o !== 'object') throw 'An episode must be a { ... } object.';
+        if (!o.id || !o.title) throw 'Each episode needs an "id" and a "title".';
+        if (ids.has(o.id)) throw `The id "${o.id}" is already used — pick a new one.`;
+        if (!Array.isArray(o.steps) || !o.steps.length) throw 'Each episode needs a "steps" list.';
+        o.steps.forEach((s, i) => { if (!s || !['say','ask','draw','dressup','mission'].some(k => k in s)) throw `Step ${i+1} of "${o.id}" needs say, ask, draw, dressup or mission.`; });
+        ids.add(o.id);
+      });
+      S.custom = (S.custom || []).concat(data); save(); reopen();
+    }catch(e){ msg.textContent = '⚠️ ' + (e && e.message ? e.message : e); }
+  };
+  $$('[data-rm]', ov).forEach(b => b.onclick = () => { if (!confirm('Remove this episode?')) return; S.custom.splice(+b.dataset.rm, 1); save(); reopen(); });
+  $$('[data-edit]', ov).forEach(b => b.onclick = () => { $('#pJson', ov).value = JSON.stringify(S.custom[+b.dataset.edit], null, 2); });
+  $('#pExport', ov).onclick = async () => {
+    const all = await DB.all().catch(() => []);
+    const data = {app:'capy', version:1, exported:Date.now(), state:S, items:all.map(i => Object.assign({}, i, {buf:b64(i.buf)}))};
+    download(`capy-backup-${dayKey(Date.now())}.json`, new Blob([JSON.stringify(data)], {type:'application/json'}));
+  };
+  $('#pImport', ov).onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try{
+      const data = JSON.parse(await f.text());
+      if (data.app !== 'capy') throw new Error('This is not a capybara backup file.');
+      if (!confirm(`Restore backup from ${fmtDate(data.exported)}? This replaces the current progress (recordings are merged).`)) return;
+      for (const it of data.items || []) await DB.put(Object.assign({}, it, {buf:unb64(it.buf)}));
+      localStorage.setItem(LS_KEY, JSON.stringify(data.state)); S = loadState(); save(); reopen();
+    }catch(err){ alert('Could not restore: ' + err.message); }
+  };
+  $('#pWipe', ov).onclick = async () => {
+    if (!confirm('Really delete ALL recordings, drawings and progress?')) return;
+    if (!confirm('Last chance — this cannot be undone. Delete everything?')) return;
+    await DB.clear().catch(()=>{}); localStorage.removeItem(LS_KEY); S = loadState(); URLS.clear(); ov.remove(); renderHome(); updateIcons();
+  };
+}
+
+/* ===================== start ===================== */
+renderHome();
+updateIcons();
+</script>
+</body>
+</html>
