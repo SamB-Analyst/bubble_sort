@@ -35,3 +35,4 @@ below the 2.0× break-even at a 50% margin.
 - `lift_check.py`: planner, readouts and sample generator
 - `sample_onoff.csv`: synthetic example data
 - `templates/intake.md`: client intake questions and working agreement
+- `site/index.html`: the one-page website with the sizing tool (self-contained, deploy as-is)
