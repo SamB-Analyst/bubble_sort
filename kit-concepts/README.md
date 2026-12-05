@@ -33,6 +33,6 @@ openscad -D 'scene="bot"' --imgsize=1400,900 --viewall --autocenter -o bot.png c
 
 Notes for test printing:
 
-- Arrow tiles look best with a white arrow: assign it with the AMS, or pause at 4 mm and swap filament.
+- Arrow tiles: cream tile with a coloured arrow (green forward, purple turns). Assign the colours with the AMS, or pause at 4 mm and swap filament.
 - Guess My Tower cups export upside down, ready to print with the open side down. No supports needed.
 - The tower and tray sizes match `../swap-squad-kit/swap_squad.scad`. Keep the two files in step.

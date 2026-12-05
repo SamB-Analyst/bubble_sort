@@ -39,11 +39,12 @@ Suggested colours (as rendered): 1 red, 2 orange, 3 yellow, 4 green, 5 teal, 6 b
 then the printer swaps filament on almost every layer, which wastes plastic and time. Print a
 plate of red #1 towers, then a plate of orange #2s.
 
-**Two-colour parts** (the white arrows on Bot Commands tiles, the numbers on Binary Flip Cards):
-- With the AMS: right-click the raised arrow or number in Bambu Studio and give it white.
+**Two-colour parts** (the coloured arrows on the cream Bot Commands tiles, the numbers on Binary Flip Cards):
+- With the AMS: right-click the raised arrow or number in Bambu Studio and give it its own colour
+  (green for forward, purple for turns).
   Only the top 1.2 mm is two-colour, so little plastic is wasted.
 - Without the AMS: in the preview, drag the layer slider to the first layer above 4 mm,
-  click **+** and choose **Pause**. Swap to white when the printer stops, then resume.
+  click **+** and choose **Pause**. Swap to the arrow colour when the printer stops, then resume.
 
 ## Changing the design
 

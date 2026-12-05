@@ -151,10 +151,11 @@ module arrow2d(kind) {
         }
     }
 }
-// Print the raised arrow in white with a filament change at 4 mm.
-module arrow_tile(kind, c="#7cc66b") {
+// Print the raised arrow in a second colour: AMS, or a filament change at 4 mm.
+// Tile and arrow colours are only for pictures; pick the real ones in the slicer.
+module arrow_tile(kind, c=cream, a="#7cc66b") {
     color(c) rbox(tile, tile, tile_t, 3);
-    color("#ffffff") translate([0,0,tile_t]) linear_extrude(1.2) arrow2d(kind);
+    color(a) translate([0,0,tile_t]) linear_extrude(1.2) arrow2d(kind);
 }
 
 module loop_tile(times, slots=2, c=ink) {
@@ -198,7 +199,7 @@ module scene_bot() {
     y = -72;
     seq = [0,0,1];
     for (i = [0:2])
-        translate([-110 + i*(tile+4), y, 0]) arrow_tile(seq[i], rainbow[[3,3,6][i]]);
+        translate([-110 + i*(tile+4), y, 0]) arrow_tile(seq[i], cream, rainbow[[3,3,6][i]]);
     translate([46, y, 0]) loop_tile(2);
     for (i = [0:1]) translate([46 - 14 + i*(tile+2) + 0.5, y, 1.6]) arrow_tile(0);
 }
