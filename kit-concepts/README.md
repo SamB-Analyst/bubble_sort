@@ -14,7 +14,12 @@ test prints only: none has been printed, timed or weighed yet.
 | If-Then Sorter | Conditionals | `token_round`, `token_square`, `bin` (n: 0 yes, 1 no); flowchart is paper |
 | Tower Puzzle | Rules and recursion (ages 8–10) | `puzzle_base`, `disc` (n = 1–5) |
 
-Export a part:
+Ready-to-print STL files for every part are in `stl/` (Guess My Tower cups as `cup_A`–`cup_H`,
+Bot Commands as `arrow_*`, `loop_x2`, `loop_x3` and `bot_pawn`). The grid mat, the flowchart
+and the lesson cards are paper. For printing on the Bambu P2S, see
+[`../swap-squad-kit/README.md`](../swap-squad-kit/README.md#printing-on-the-bambu-lab-p2s).
+
+Export a part yourself:
 
 ```sh
 openscad -D 'part="arrow_tile"' -D n=1 -o arrow_left.stl concepts.scad
@@ -28,6 +33,6 @@ openscad -D 'scene="bot"' --imgsize=1400,900 --viewall --autocenter -o bot.png c
 
 Notes for test printing:
 
-- Arrow tiles look best with a filament change at 4 mm, so the arrow comes out white.
-- Guess My Tower cups export upside down, ready to print open side down.
+- Arrow tiles look best with a white arrow: assign it with the AMS, or pause at 4 mm and swap filament.
+- Guess My Tower cups export upside down, ready to print with the open side down. No supports needed.
 - The tower and tray sizes match `../swap-squad-kit/swap_squad.scad`. Keep the two files in step.

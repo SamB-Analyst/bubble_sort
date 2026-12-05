@@ -26,6 +26,25 @@ so kids can compare by number, height or touch.
 
 Suggested colours (as rendered): 1 red, 2 orange, 3 yellow, 4 green, 5 teal, 6 blue, 7 purple, 8 pink.
 
+## Printing on the Bambu Lab P2S
+
+1. Install **Bambu Studio** (free) and sign in, so it can send prints to the printer over Wi-Fi.
+2. Pick the printer **Bambu Lab P2S**, plate **Textured PEI** and filament **Bambu PLA Basic**
+   (or the generic PLA profile for other brands), with the **0.20 mm Standard** process.
+3. Drag the STL files onto the plate and press **Arrange** (A). The whole kit fits on one
+   256 × 256 mm plate, and so do about 60 towers of one colour.
+4. **Slice plate**, check the preview, then **Print plate**.
+
+**One colour per plate.** With the AMS you *can* give each tower its own colour on one plate, but
+then the printer swaps filament on almost every layer, which wastes plastic and time. Print a
+plate of red #1 towers, then a plate of orange #2s.
+
+**Two-colour parts** (the white arrows on Bot Commands tiles, the numbers on Binary Flip Cards):
+- With the AMS: right-click the raised arrow or number in Bambu Studio and give it white.
+  Only the top 1.2 mm is two-colour, so little plastic is wasted.
+- Without the AMS: in the preview, drag the layer slider to the first layer above 4 mm,
+  click **+** and choose **Pause**. Swap to white when the printer stops, then resume.
+
 ## Changing the design
 
 Everything is parametric in `swap_squad.scad` (OpenSCAD). Common tweaks:

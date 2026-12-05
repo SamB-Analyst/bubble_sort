@@ -268,7 +268,7 @@ if (part == "") {
 }
 if (part == "flip_tile")    flip_tile(n);
 if (part == "flip_stand")   flip_stand();
-if (part == "cup")          rotate([180,0,0]) cup(n);
+if (part == "cup")          translate([0,0,cup_h]) rotate([180,0,0]) cup(n);
 if (part == "half_tray")    half_tray();
 if (part == "pawn")         pawn();
 if (part == "arrow_tile")   arrow_tile(n);
