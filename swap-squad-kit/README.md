@@ -39,12 +39,34 @@ Suggested colours (as rendered): 1 red, 2 orange, 3 yellow, 4 green, 5 teal, 6 b
 then the printer swaps filament on almost every layer, which wastes plastic and time. Print a
 plate of red #1 towers, then a plate of orange #2s.
 
-**Two-colour parts** (the coloured arrows on the cream Bot Commands tiles, the numbers on Binary Flip Cards):
-- With the AMS: right-click the raised arrow or number in Bambu Studio and give it its own colour
-  (green for forward, purple for turns).
-  Only the top 1.2 mm is two-colour, so little plastic is wasted.
-- Without the AMS: in the preview, drag the layer slider to the first layer above 4 mm,
-  click **+** and choose **Pause**. Swap to the arrow colour when the printer stops, then resume.
+### Using the AMS
+
+Load up to four spools. Bambu filament is recognised automatically; for other brands, tap the
+slot on the printer screen and set the type and colour. In Bambu Studio, click the **sync** icon
+next to *Filament* so the slots match what is loaded.
+
+**Single-colour parts** (towers, trays, cups, discs): select the object and pick its filament
+slot in the list on the left. Load four tower colours at once and print one colour per plate
+without swapping spools by hand.
+
+**Two-colour parts** use the files in `../kit-concepts/stl/ams/`, which come in pairs:
+`…_base.stl` (the tile) and `…_top.stl` (the raised arrow, dots or label).
+
+1. **File → Import** and select *both* files of a pair at once
+   (for example `arrow_left_base.stl` and `arrow_left_top.stl`).
+2. When Bambu Studio asks *"Load these files as a single object with multiple parts?"*,
+   click **Yes**. The top sits exactly on the tile.
+3. In the object list, click the top part and choose its filament slot.
+4. Copy and paste the object to fill the plate, then **Slice plate** and **Print plate**.
+   Bambu Studio adds a small *prime tower* for colour changes; leave it on.
+
+Suggested AMS loading for the tiles: slot 1 cream (tiles), slot 2 green (forward arrows),
+slot 3 purple (turn arrows), slot 4 white (dots and numbers on the Binary Flip Cards).
+The Loop Tiles need black and yellow, so print them on a separate plate.
+
+**Without the AMS** use the one-piece files in `../kit-concepts/stl/`: in the preview, drag the
+layer slider to the first layer above 4 mm (3 mm for Loop Tiles), click **+**, choose **Pause**,
+swap filament when the printer stops, then resume.
 
 ## Changing the design
 

@@ -14,6 +14,7 @@ use <../swap-squad-kit/swap_squad.scad>
 
 scene = "flip";
 part  = "";
+piece = "all";   // two-colour parts: "base", "top" (the raised colour) or "all"
 n     = 1;
 
 font  = "Liberation Sans:style=Bold";
@@ -38,15 +39,17 @@ function th(k) = base_h + (k-1)*unit;
 fl_w = 34; fl_h = 46; fl_t = 4; fl_dot = 6;
 
 module flip_tile(v) {
-    rbox(fl_w, fl_h, fl_t, 4);
-    // dots: 1 -> 1x1, 2 -> 1x2, 4 -> 2x2, 8 -> 2x4
+    if (piece != "top") rbox(fl_w, fl_h, fl_t, 4);
+    // dots: 1 -> 1x1, 2 -> 1x2, 4 -> 2x2, 8 -> 2x4; with the AMS, print dots and number in white
     cols = v >= 4 ? 2 : 1;
     rows = v / cols;
-    for (c = [0:cols-1], r = [0:rows-1])
-        translate([(c - (cols-1)/2)*11, (r - (rows-1)/2)*9 + 3, fl_t])
-            cylinder(d=fl_dot, h=1.2);
-    translate([0, -fl_h/2 + 5, fl_t])
-        linear_extrude(1) text(str(v), size=6, font=font, halign="center", valign="center");
+    if (piece != "base") {
+        for (c = [0:cols-1], r = [0:rows-1])
+            translate([(c - (cols-1)/2)*11, (r - (rows-1)/2)*9 + 3, fl_t])
+                cylinder(d=fl_dot, h=1.2);
+        translate([0, -fl_h/2 + 5, fl_t])
+            linear_extrude(1) text(str(v), size=6, font=font, halign="center", valign="center");
+    }
 }
 
 fl_gap = 40;
@@ -154,21 +157,21 @@ module arrow2d(kind) {
 // Print the raised arrow in a second colour: AMS, or a filament change at 4 mm.
 // Tile and arrow colours are only for pictures; pick the real ones in the slicer.
 module arrow_tile(kind, c=cream, a="#7cc66b") {
-    color(c) rbox(tile, tile, tile_t, 3);
-    color(a) translate([0,0,tile_t]) linear_extrude(1.2) arrow2d(kind);
+    if (piece != "top") color(c) rbox(tile, tile, tile_t, 3);
+    if (piece != "base") color(a) translate([0,0,tile_t]) linear_extrude(1.2) arrow2d(kind);
 }
 
 module loop_tile(times, slots=2, c=ink) {
     // a bracket that wraps `slots` arrow tiles; the tab says how many times to repeat
     inner = slots*(tile + 2) + 1;
-    color(c) difference() {
+    if (piece != "top") color(c) difference() {
         union() {
             rbox(inner + 8, tile + 8, 3, 4);
             translate([-(inner + 8)/2 - 9, 0, 0]) rbox(22, tile + 8, 3, 4);
         }
         translate([0,0,1.6]) rbox(inner, tile + 1, 3, 2);
     }
-    color(sun) translate([-(inner + 8)/2 - 9, 0, 3]) linear_extrude(1.2)
+    if (piece != "base") color(sun) translate([-(inner + 8)/2 - 9, 0, 3]) linear_extrude(1.2)
         text(str("x", times), size=8, font=font, halign="center", valign="center");
 }
 
