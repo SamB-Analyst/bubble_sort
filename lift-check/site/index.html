@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Lift Check</title>
+<meta name="description" content="Fixed-price ad incrementality tests for small online brands. Find out what your Meta and Google ads really add, not what the platform reports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work-facing sales page: a store owner should trust it in one screen, an analyst should find nothing wrong
+   IDEA a measurement instrument: one big readout, thin strips, an alarm-red line for the bar a test must clear
+   PICTURE the live sizing tool: detectable lift vs test length for both designs, against the lift the brand wants to see
+   COLOUR white / black ink, steel #d5dbe0 panels, alarm red #e8251a; night #16191c
+   TYPE Inter Tight 600 display, Inter text
+   LAYOUT nav; headline + promise across the top with CTA; steel band with readout left, chart + inputs right; proof, steps, prices, FAQ, contact */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0b0c0d,#f2f4f5);--mute:light-dark(#4d5760,#9ca6af);--steel:light-dark(#d5dbe0,#22272c);--steel2:light-dark(#c2cad1,#2f363c);--rule:light-dark(#e1e5e8,#2c3237);--grey:light-dark(#8a949c,#6e7881);--red:light-dark(#e8251a,#ff4d40);--field:light-dark(#ffffff,#1b1f23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5vw,56px);max-width:20ch}
+h2{font-size:clamp(28px,3.2vw,36px);margin-bottom:16px;max-width:24ch}
+h3{font-size:19px;letter-spacing:-.01em;margin-bottom:6px}
+p{margin:0 0 12px;max-width:66ch}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+.s{font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:4px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border:0;font-size:16px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header.nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:14px;border-bottom:1px solid var(--rule)}
+.logo{font:700 21px "Inter Tight",sans-serif;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo svg{width:24px;height:24px}
+header.nav nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+header.nav nav a{font-weight:600;font-size:15px;text-decoration:none;padding:8px 10px;border-radius:4px}
+header.nav nav a:hover{background:var(--steel)}
+header.nav nav a.btn{padding:0 16px;min-height:40px;margin-left:6px}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;padding-bottom:28px}
+.hero .lede{font-size:19px;margin-top:16px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+.figs div{border-top:3px solid var(--ink);padding-top:8px}
+.figs b{display:block;font:600 26px/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.figs span{display:block;font-size:14px;line-height:1.35;color:var(--mute);margin-top:4px}
+.panel{background:var(--steel)}
+.cal{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.read{background:var(--ink);color:var(--bg);border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.read .k{font-size:14px;opacity:.75}
+.read .big{font-size:clamp(56px,7vw,80px);white-space:nowrap}
+.verdict{font:600 20px/1.25 "Inter Tight",sans-serif}
+.verdict.no{color:var(--red)}
+.read .btn{align-self:flex-start}
+.strips{margin-top:auto}
+.strip{display:flex;justify-content:space-between;gap:12px;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);padding:8px 0;font-size:15px}
+.strip b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig{position:relative;min-height:270px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute)}
+svg .lab{fill:var(--ink);font-weight:600}
+svg .red{fill:var(--red);font-weight:600}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+input[type=number]{font:16px Inter,sans-serif;padding:9px 10px;border:1.5px solid var(--steel2);border-radius:4px;background:var(--field);color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
+.row2{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:14px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.wk{display:flex;align-items:center;gap:12px;flex:1 1 260px;font-size:15px;font-weight:600;flex-direction:row;color:var(--ink)}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+details.adv{margin-top:10px;font-size:15px}
+details.adv summary{cursor:pointer;font-weight:600;color:var(--mute);padding:6px 0}
+.mini{display:none}
+section{border-bottom:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;padding:6px 10px 6px 0;border-bottom:2px solid var(--ink)}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.n{font-weight:700}
+.side{background:var(--steel);border-radius:4px;padding:20px 22px}
+.side h3{margin-top:16px}.side h3:first-child{margin-top:0}
+.side p{font-size:16px;margin-bottom:0}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:4px 0 6px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:var(--steel);padding:2px 8px;border-radius:3px;margin-bottom:10px}
+.steps{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.steps li{border-top:3px solid var(--ink);padding-top:10px}
+.steps .when{font:600 22px/1.1 "Inter Tight",sans-serif}
+.steps .when small{display:block;font:600 14px Inter,sans-serif;color:var(--mute);margin:4px 0 8px}
+.steps p{font-size:16px;margin:0}
+.prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:8px}
+.card{border:1.5px solid var(--rule);border-radius:4px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.card.main{border:2px solid var(--ink)}
+.card .price{font:600 34px/1 "Inter Tight",sans-serif;white-space:nowrap}
+.card .price small{font:600 15px Inter,sans-serif;color:var(--mute)}
+.card ul{margin:4px 0 0;padding-left:18px;font-size:15px}
+.card li{margin-bottom:4px}
+.card .btn{margin-top:auto;align-self:flex-start}
+.pilot{margin-top:18px;background:var(--ink);color:var(--bg);border-radius:4px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.pilot p{margin:0}
+.fit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.fit ul{list-style:none;padding:0;margin:0}
+.fit li{padding:9px 0 9px 28px;position:relative;border-bottom:1px solid var(--rule);font-size:16px}
+.fit li::before{position:absolute;left:0;top:9px;font-weight:700}
+.fit .yes li::before{content:"✓"}
+.fit .no li::before{content:"✕";color:var(--red)}
+.faq details{border-bottom:1px solid var(--rule);padding:4px 0}
+.faq summary{cursor:pointer;font:600 18px/1.3 "Inter Tight",sans-serif;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;line-height:1;color:var(--mute)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{font-size:16px}
+.contact{background:var(--ink);color:var(--bg);border-bottom:0}
+.contact .two{align-items:center}
+.contact .s{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.addr{font:600 clamp(20px,2.6vw,28px) "Inter Tight",sans-serif;overflow-wrap:anywhere;margin:6px 0 14px}
+.sum{background:color-mix(in srgb,var(--bg) 8%,transparent);border-radius:4px;padding:16px 18px;font-size:15px}
+.sum b{font-variant-numeric:tabular-nums}
+footer{padding-block:24px 40px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.scroll{overflow-x:auto}
+@media(max-width:899px){.hero,.cal,.two{grid-template-columns:minmax(0,1fr)}.steps,.prices{grid-template-columns:repeat(2,minmax(0,1fr))}.mini{display:flex;position:sticky;top:0;z-index:4;justify-content:space-between;background:var(--ink);color:var(--bg);padding:10px 16px;font-weight:700;font-size:15px;margin:0 calc(-1*max(5vw,16px)) 12px}}
+@media(max-width:720px){header.nav nav a:not(.btn){display:none}}
+@media(max-width:600px){h1{font-size:34px}.hero .lede{font-size:17px}.figs b{font-size:22px}.figs span{font-size:13px}.steps,.prices,.fit{grid-template-columns:minmax(0,1fr)}table{font-size:15px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+
+<header class="nav band" style="padding-block:14px">
+ <a class="logo" href="#top" aria-label="Lift Check home"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="13" width="5" height="9" fill="var(--grey)"/><rect x="9.5" y="7" width="5" height="15" fill="var(--ink)"/><path d="M1 10.5h22" stroke="var(--red)" stroke-width="2.2" stroke-dasharray="3 2"/><rect x="17" y="3" width="5" height="19" fill="var(--ink)"/></svg>Lift Check</a>
+ <nav aria-label="Main"><a href="#tool">Sizing tool</a><a href="#proof">Sample result</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="btn" href="#contact">Book a free check</a></nav>
+</header>
+
+<div class="band" id="top" style="padding-bottom:0">
+ <div class="wrap hero">
+  <div>
+   <h1>Find out what your ads really earn, not what the platform says</h1>
+   <p class="lede">Lift Check runs a proper incrementality test on your Meta or Google ads: switch them off on a schedule, measure what's lost, and get a plain answer on whether each dollar pays back. Fixed price, built for brands too small for the platforms' own lift studies.</p>
+   <div class="cta"><a class="btn" href="#tool">Size your test free</a><a class="btn ghost" href="#proof">See a sample result</a></div>
+  </div>
+  <div class="figs">
+   <div><b>$2,500</b><span>per test, fixed price, no retainer</span></div>
+   <div><b>6–10 weeks</b><span>from first call to readout</span></div>
+   <div><b>20–500</b><span>orders a day: the brands this is built for</span></div>
+   <div><b>Daily totals</b><span>all the data we need; no customer records</span></div>
+  </div>
+ </div>
+</div>
+
+<div class="band panel" id="tool" style="padding-top:32px">
+ <div class="wrap">
+  <h2 style="margin-bottom:6px">Can a test see what your ads do?</h2>
+  <p class="s" style="color:var(--mute)">Put in your own numbers. If no test of reasonable length can measure your ads, the tool says so, and we won't sell you one.</p>
+  <div class="mini" aria-hidden="true"><span>Smallest lift a test can see</span><span id="mMde">0%</span></div>
+  <div class="cal">
+   <div class="read" aria-live="polite">
+    <div class="k">Smallest lift this test can reliably see</div>
+    <div class="big" id="mde">0%</div>
+    <div class="verdict" id="verdict"></div>
+    <p id="next" style="font-size:15px;opacity:.85;margin:0"></p>
+    <a class="btn" href="#contact" id="cbtn">Book a free sizing check</a>
+    <div class="strips">
+     <div class="strip"><span>Shortest on/off test</span><b id="bestOn"></b></div>
+     <div class="strip"><span>Shortest geo test</span><b id="bestGeo"></b></div>
+     <div class="strip"><span>Sales forgone while ads are off</span><b id="paused"></b></div>
+     <div class="strip"><span>Ad spend saved while ads are off</span><b id="saved"></b></div>
+     <div class="strip"><span>Net profit cost of testing</span><b id="net"></b></div>
+    </div>
+   </div>
+   <div>
+    <div class="fig" id="fig"><svg id="sv" role="img" aria-label="Detectable lift falling as the test gets longer, for on/off and geo designs, against the lift you want to detect"></svg></div>
+    <div class="row2">
+     <div class="seg" role="group" aria-label="Test design"><button type="button" data-d="onoff" class="on">On/off weeks</button><button type="button" data-d="geo">Geo holdout</button></div>
+     <label class="wk" for="weeks">Length<input type="range" id="weeks" min="2" max="16" step="1" value="8"><span id="wkv" style="white-space:nowrap">8 weeks</span></label>
+    </div>
+    <form class="ctrls" id="f" autocomplete="off">
+     <label for="orders">Orders per day<input type="number" id="orders" min="1" step="5"></label>
+     <label for="aov">Average order ($)<input type="number" id="aov" min="1" step="5"></label>
+     <label for="spend">Ad spend per month ($)<input type="number" id="spend" min="0" step="500"></label>
+     <label for="exp">Lift you'd want to see (%)<input type="number" id="exp" min="1" step="1"></label>
+     <label for="margin">Gross margin (%)<input type="number" id="margin" min="1" max="100" step="5"></label>
+    </form>
+    <details class="adv"><summary>Advanced: day-to-day swings</summary>
+     <label for="swing" style="max-width:220px;margin-top:6px">Daily demand swings (%)<input type="number" id="swing" min="0" step="1" form="f"></label>
+     <p class="s" style="margin-top:8px">How much your sales move day to day beyond normal order-count noise: weather, emails, press. 10% is typical; flash-sale brands run higher.</p>
+    </details>
+    <p class="s" style="margin-top:10px">95% confidence, 80% power. On/off pauses ads in alternate weeks; geo pauses them in half your regions and needs 8+ weeks of history. A first estimate: your real test is designed on your own daily data.</p>
+   </div>
+  </div>
+ </div>
+</div>
+
+<section class="band" id="proof">
+ <div class="wrap">
+  <span class="tag">Sample result · synthetic data</span>
+  <h2>The platform said 3.25×. The test said 1.09×.</h2>
+  <p>What a readout looks like: an 8-week on/off test for a store with 50 orders a day at $80. The data is built with a known 15% lift, so you can see the method find it: the estimate is 13.1%.</p>
+  <div class="two" style="margin-top:12px">
+   <div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Ads on</span><span><i style="background:var(--grey)"></i>Ads off</span></div>
+    <div class="fig" style="min-height:230px"><svg id="sv2" role="img" aria-label="Daily revenue over 8 weeks, with ads-on weeks generally higher"></svg></div>
+    <div class="fig" style="min-height:150px;margin-top:10px"><svg id="sv3" role="img" aria-label="Return on ad spend: platform reports 3.25, the test finds 1.09 with a range of 0.33 to 1.74, below the 2.0 break-even"></svg></div>
+   </div>
+   <div>
+    <p style="font-weight:700">The ads do add sales. But even the best case, 1.74×, is under the 2.0× break-even at a 50% margin: every ad dollar was losing money while the dashboard showed a win.</p>
+    <div class="scroll"><table>
+     <thead><tr><th>Measure</th><th class="n">Estimate</th><th class="n">95% range</th></tr></thead>
+     <tbody>
+      <tr><td>Lift in sales from ads</td><td class="n">13.1%</td><td class="n">3.6–22.6%</td></tr>
+      <tr><td>Incremental revenue</td><td class="n">$15,588</td><td class="n">$4,643–$24,854</td></tr>
+      <tr><td>Ad spend</td><td class="n">$14,250</td><td class="n"></td></tr>
+      <tr><td>Incremental ROAS</td><td class="n">1.09×</td><td class="n">0.33–1.74×</td></tr>
+      <tr><td>Platform-reported ROAS</td><td class="n">3.25×</td><td class="n"></td></tr>
+     </tbody>
+    </table></div>
+    <p class="s" style="margin-top:12px">Ranges from a block bootstrap: whole on/off weeks resampled 2,000 times, so day-to-day correlation can't make the answer look surer than it is. Every readout ends with a recommended budget, not just a number.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="why">
+ <div class="wrap two">
+  <div>
+   <h2>Why your ad dashboard can't answer this for you</h2>
+   <p>Platform ROAS counts every sale that followed an ad click or view, including the ones that would have happened anyway: returning customers, people who searched your name, shoppers who'd already decided. A lift test is the only way to see the difference, because it measures what happens when the ads stop.</p>
+   <p>The ad platforms offer their own lift studies, but they're out of reach for most small brands, and the company selling you the ads is the one marking the test.</p>
+  </div>
+  <div class="side">
+   <h3>Google Conversion Lift</h3>
+   <p>The user-based version needs at least 1,000 conversions and a $5,000 campaign budget.</p>
+   <h3>Meta lift studies</h3>
+   <p>Set up through a Meta account rep, which smaller advertisers often don't have.</p>
+   <h3>Lift Check</h3>
+   <p>Works from about 20 orders a day, runs on your daily totals, and has no stake in how much you spend.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="wrap">
+  <h2>How a test runs</h2>
+  <ol class="steps">
+   <li><div class="when">Day 1<small>Call and intake</small></div><p>A short form and a call. We agree the test rules and, before any data comes in, what you'll do with each possible answer.</p></li>
+   <li><div class="when">Week 1<small>Design</small></div><p>We size the test on your daily orders and spend and send a one-page design: on/off or geo, length, and a clear go or no-go.</p></li>
+   <li><div class="when">Weeks 2–9<small>Test runs</small></div><p>You follow a simple launch checklist. A 15-minute weekly check catches promotions, outages or budget changes.</p></li>
+   <li><div class="when">Week 10<small>Readout</small></div><p>A plain-English readout and a 45-minute call: what the ads add, what they return, and the budget we'd recommend.</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band" id="pricing">
+ <div class="wrap">
+  <h2>Fixed prices, agreed before we start</h2>
+  <div class="prices">
+   <div class="card"><h3>Sizing check</h3><div class="price">Free</div><ul><li>The tool above</li><li>20-minute call on your real numbers</li><li>Honest answer on whether a test can work</li></ul><a class="btn ghost" href="#contact">Book it</a></div>
+   <div class="card"><h3>Tracking audit</h3><div class="price">$750</div><ul><li>Which of your numbers to trust</li><li>Attribution settings reviewed</li><li>One-page memo with fixes</li><li>Credited if you test within 3 months</li></ul><a class="btn ghost" href="#contact">Ask about it</a></div>
+   <div class="card main"><h3>Lift Check test</h3><div class="price">$2,500</div><ul><li>Test design and go/no-go</li><li>Launch checklist and weekly checks</li><li>Readout, ROAS range and budget advice</li><li>45-minute results call</li></ul><a class="btn" href="#contact">Start with a free check</a></div>
+   <div class="card"><h3>Test programme</h3><div class="price">$6,000<small> /quarter</small></div><ul><li>Two tests a quarter</li><li>Monthly numbers review</li><li>For brands testing several channels</li></ul><a class="btn ghost" href="#contact">Ask about it</a></div>
+  </div>
+  <div class="pilot"><p><b>Two pilot spots in January at $1,250.</b> Half price in exchange for an anonymised case study.</p><a class="btn" href="#contact" style="background:var(--red)">Ask for a pilot</a></div>
+  <p class="s" style="margin-top:12px">Half up front, half at the readout. Agencies: tests can run under your name for your clients.</p>
+ </div>
+</section>
+
+<section class="band" id="fit">
+ <div class="wrap">
+  <h2>Who it's for</h2>
+  <div class="fit">
+   <ul class="yes">
+    <li>Online brands with about 20–500 orders a day</li>
+    <li>Spending roughly $3,000–$50,000 a month on Meta or Google</li>
+    <li>Able to pause a channel for a few weeks, or in some regions</li>
+    <li>Agencies that want measurement their clients will believe</li>
+   </ul>
+   <ul class="no">
+    <li>Brands with a big sale or launch planned during the test window</li>
+    <li>Under about $3,000 a month in ads: the audit is a better first step</li>
+    <li>Anyone who needs a guaranteed answer: we report what the data shows</li>
+    <li>Large brands already running their own lift studies</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="faq">
+ <div class="wrap two">
+  <div class="faq">
+   <h2>Questions</h2>
+   <details open><summary>Won't pausing my ads cost me sales?</summary><p>Some, if the ads work, and you save the ad spend at the same time. The tool above estimates both before you commit. Often the net cost is small or even positive, and it buys you an answer worth months of spend.</p></details>
+   <details><summary>What data do you need?</summary><p>Daily orders, revenue and ad spend, ideally for the last 3–6 months, plus read-only access to the ad accounts. No customer names, emails or order-level records. Your data is deleted 30 days after the readout.</p></details>
+   <details><summary>What if the test can't detect anything?</summary><p>That's what the free sizing check is for: if your volume is too low for a test to see a realistic effect, we tell you up front and suggest the audit instead. A result with a wide range is still reported honestly, with what it does and doesn't rule out.</p></details>
+   <details><summary>On/off or geo: which will I need?</summary><p>Below a couple of hundred orders a day, alternating whole weeks on and off usually wins. Larger brands get faster answers by pausing ads in half their regions. The design is chosen on your own data.</p></details>
+   <details><summary>Can you guarantee the ads are profitable, or not?</summary><p>No. Nobody honest can promise an outcome before the test. What you get is a measured answer with its uncertainty shown, and a written plan for what to do with it.</p></details>
+  </div>
+  <div class="side">
+   <h3>Who runs the tests</h3>
+   <p>Lift Check is run by a marketing measurement specialist who designs incrementality tests and forecasts for a living, working in Python and SQL. Every test is designed and read by the same person, start to finish.</p>
+   <h3>Independent</h3>
+   <p>No ad-platform partnerships and no commission on spend, so there's no reason to tell you your ads work if they don't.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band contact" id="contact">
+ <div class="wrap two">
+  <div>
+   <h2>Book a free sizing check</h2>
+   <p>Email with your rough numbers and a couple of times that suit you. You'll get a reply within two working days, and the call is 20 minutes with no pitch you have to sit through.</p>
+   <div class="addr">hello@liftcheck.example</div>
+   <a class="btn" id="mail" href="mailto:hello@liftcheck.example">Email with my numbers</a>
+  </div>
+  <div class="sum" aria-live="polite">
+   <p style="margin-bottom:8px;font-weight:700">Your numbers from the tool</p>
+   <p id="sumtxt" style="margin:0"></p>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap s">
+  <span>© 2026 Lift Check · Fixed-price ad incrementality tests</span>
+  <span>The sample result uses synthetic data, not a client. The email address is a placeholder until the domain is set up.</span>
+ </div>
+</footer>
+
+<script>
+{
+const Z=2.8,$=id=>document.getElementById(id),ADDR='hello@liftcheck.example';
+const mdeOn=(o,sw,d)=>Z*Math.sqrt(1/o+sw*sw)*2/Math.sqrt(d);
+const mdeGeo=(o,d)=>Z*Math.sqrt(4/o+2*0.04*0.04)*Math.sqrt(1/d+1/Math.max(56,d));
+const base={orders:50,aov:80,spend:6000,exp:15,swing:10,margin:50,weeks:8,design:'onoff'};
+let st={...base};
+try{const s=JSON.parse(localStorage.getItem('liftcheck-site')||'null');if(s&&typeof s==='object')st={...base,...s}}catch(e){}
+const nums=['orders','aov','spend','exp','swing','margin'];
+const pct=v=>(v*100).toFixed(1)+'%';
+const usd=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString('en-US');
+const nm={onoff:'On/off',geo:'Geo'};
+const sv=$('sv');
+function mde(d,w){const days=w*7;return d==='geo'?mdeGeo(st.orders,days):mdeOn(st.orders,st.swing/100,days)}
+function best(d){const L=st.exp/100;for(let w=2;w<=16;w++)if(mde(d,w)<=L)return w;return 0}
+function draw(){
+ const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+ const l=40,r=W<520?56:74,t=14,b=30,iw=W-l-r,ih=H-t-b,L=st.exp/100;
+ const ymax=L>0.34?Math.ceil(L*12)/10:0.4;
+ const x=w=>l+(w-2)/14*iw,y=v=>t+ih-Math.min(v,ymax)/ymax*ih;
+ let s='';
+ for(let v=0;v<=ymax+1e-9;v+=0.1)s+=`<line x1="${l}" x2="${l+iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--steel2)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`;
+ for(let w=2;w<=16;w+=(W<520?4:2))s+=`<text x="${x(w)}" y="${H-8}" text-anchor="middle">${w}${w===16?' wk':''}</text>`;
+ const path=d=>{let p='';for(let w=2;w<=16;w++)p+=(w===2?'M':'L')+x(w).toFixed(1)+','+y(mde(d,w)).toFixed(1);return p};
+ const other=st.design==='onoff'?'geo':'onoff';
+ s+=`<path d="${path(other)}" fill="none" stroke="var(--grey)" stroke-width="2"/>`;
+ s+=`<path d="${path(st.design)}" fill="none" stroke="var(--ink)" stroke-width="3.5"/>`;
+ s+=`<line x1="${l}" x2="${l+iw}" y1="${y(L)}" y2="${y(L)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/>`;
+ const hiEnd=Math.max(mde('onoff',16),mde('geo',16))>L,ly=hiEnd||y(L)<t+20?y(L)+18:y(L)-8;
+ s+=`<text class="red" x="${l+iw}" y="${ly}" text-anchor="end">Lift to detect ${st.exp}%</text>`;
+ let a1=y(mde(st.design,16))+4,a2=y(mde(other,16))+4;if(Math.abs(a1-a2)<15){if(a1<a2){a1-=8;a2+=8}else{a1+=8;a2-=8}}
+ s+=`<text class="lab" x="${l+iw+8}" y="${a1}">${nm[st.design]}</text><text x="${l+iw+8}" y="${a2}">${nm[other]}</text>`;
+ const m=mde(st.design,st.weeks);
+ s+=`<circle cx="${x(st.weeks)}" cy="${y(m)}" r="7" fill="${m<=L?'var(--ink)':'var(--red)'}" stroke="var(--steel)" stroke-width="3"/>`;
+ sv.innerHTML=s;
+}
+function calc(){
+ for(const k of nums){const v=parseFloat($(k).value);st[k]=isFinite(v)&&v>=0&&(k==='swing'||v>0)?v:base[k]}
+ st.weeks=+$('weeks').value;$('wkv').textContent=st.weeks+' weeks';
+ const m=mde(st.design,st.weeks),L=st.exp/100,ok=m<=L,days=st.weeks*7,rev=st.orders*st.aov,spendDay=st.spend/30.4;
+ $('mde').textContent=pct(m);$('mMde').textContent=pct(m)+(ok?' · yes':' · no');
+ const v=$('verdict'),bo=best('onoff'),bg=best('geo'),bd=best(st.design);
+ v.classList.toggle('no',!ok);
+ const dn=st.design==='geo'?'geo test':'on/off test',an=n=>n===8||n===11?'an':'a',An=n=>n===8||n===11?'An':'A';
+ let alt='';if(!ok){if(bd)alt=`${An(bd)} ${bd}-week ${dn} can.`;else alt=bo?`${An(bo)} ${bo}-week on/off test can.`:`${An(bg)} ${bg}-week geo test can.`}
+ v.textContent=ok?`Yes: ${an(st.weeks)} ${st.weeks}-week ${dn} can see a ${st.exp}% lift.`:(bo||bg?`Not in ${st.weeks} weeks. ${alt}`:`Not yet: no test under 16 weeks can see a ${st.exp}% lift at your volume.`);
+ $('next').textContent=ok||bo||bg?'Next: a free 20-minute call to check this against your real daily orders, then a fixed quote.':'Next: the $750 tracking audit shows what your numbers can and can\'t tell you, and is credited if you test later.';
+ $('cbtn').textContent=ok||bo||bg?'Book a free sizing check':'Ask about the audit';
+ $('bestOn').textContent=bo?bo+' weeks':'over 16 weeks';$('bestGeo').textContent=bg?bg+' weeks':'over 16 weeks';
+ const paused=days*0.5*rev*L/(1+L),saved=days*0.5*spendDay,net=saved-paused*st.margin/100;
+ $('paused').textContent=usd(paused);$('saved').textContent=usd(saved);
+ $('net').textContent=net>=0?'none: saves '+usd(net):usd(-net);
+ document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.d===st.design));
+ const sum=`${st.orders} orders a day at $${st.aov}, about $${Math.round(st.spend).toLocaleString('en-US')} a month on ads, ${st.margin}% margin. Looking for a ${st.exp}% lift: the tool suggests ${bo?an(bo)+' '+bo+'-week on/off test':bg?an(bg)+' '+bg+'-week geo test':'starting with the audit'}.`;
+ $('sumtxt').textContent=sum;
+ $('mail').href='mailto:'+ADDR+'?subject='+encodeURIComponent('Lift Check sizing call')+'&body='+encodeURIComponent('Hi,\n\n'+sum+'\n\nTimes that suit me:\n\n');
+ try{localStorage.setItem('liftcheck-site',JSON.stringify(st))}catch(e){}
+ draw();
+}
+for(const k of nums)$(k).value=st[k];$('weeks').value=st.weeks;
+$('f').addEventListener('input',calc);$('swing').addEventListener('input',calc);$('f').addEventListener('submit',e=>e.preventDefault());$('weeks').addEventListener('input',calc);
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{st.design=b.dataset.d;calc()}));
+const ro=new ResizeObserver(draw);ro.observe(sv);
+calc();
+
+/* sample readout: synthetic data from lift_check.py sample */
+const days=[[4421,1],[3496,1],[4712,1],[4080,1],[5248,1],[5665,1],[4024,1],[4428,0],[3279,0],[4955,0],[4658,0],[5155,0],[3970,0],[4242,0],[5136,1],[5072,1],[4408,1],[4601,1],[4416,1],[3998,1],[4235,1],[4576,0],[4179,0],[3557,0],[4169,0],[6108,0],[5001,0],[3529,0],[5107,1],[4442,1],[4546,1],[4791,1],[7539,1],[5017,1],[4387,1],[3928,0],[3866,0],[3693,0],[4588,0],[3528,0],[4485,0],[5199,0],[5048,1],[4863,1],[3933,1],[4849,1],[5518,1],[6217,1],[5086,1],[3368,0],[3055,0],[4223,0],[4964,0],[4434,0],[4744,0],[4115,0]];
+const s2=$('sv2'),s3=$('sv3');
+function draw2(){
+ const W=s2.clientWidth,H=s2.clientHeight;if(!W||!H)return;
+ const l=40,r=6,t=10,b=26,iw=W-l-r,ih=H-t-b,ym=8000,bw=iw/days.length,y=v=>t+ih-v/ym*ih;
+ let s='';
+ for(const v of [0,4000,8000])s+=`<line x1="${l}" x2="${l+iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">$${v/1000}k</text>`;
+ days.forEach(([v,on],i)=>{s+=`<rect x="${(l+i*bw+bw*.12).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(bw*.76).toFixed(1)}" height="${(t+ih-y(v)).toFixed(1)}" fill="${on?'var(--ink)':'var(--grey)'}"/>`});
+ for(let w=0;w<8;w+=(W<520?2:1))s+=`<text x="${l+(w*7+3.5)*bw}" y="${H-6}" text-anchor="middle">wk ${w+1}</text>`;
+ s2.innerHTML=s;
+}
+function draw3(){
+ const W=s3.clientWidth,H=s3.clientHeight;if(!W||!H)return;
+ const l=12,r=16,iw=W-l-r,x=v=>l+v/4*iw,yb=H-30,ym=yb-40;
+ let s=`<line x1="${l}" x2="${l+iw}" y1="${yb}" y2="${yb}" stroke="var(--grey)"/>`;
+ for(let v=0;v<=4;v++)s+=`<text x="${x(v)}" y="${H-8}" text-anchor="middle">${v}×</text>`;
+ s+=`<line x1="${x(2)}" x2="${x(2)}" y1="${ym-34}" y2="${yb}" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/><text class="red" x="${x(2)+6}" y="${ym-24}">Break-even 2.0×</text>`;
+ s+=`<line x1="${x(1.09)}" x2="${x(3.25)}" y1="${ym}" y2="${ym}" stroke="var(--steel2)" stroke-width="6" stroke-linecap="round"/>`;
+ s+=`<line x1="${x(0.33)}" x2="${x(1.74)}" y1="${ym}" y2="${ym}" stroke="var(--ink)" stroke-width="2"/><line x1="${x(.33)}" x2="${x(.33)}" y1="${ym-6}" y2="${ym+6}" stroke="var(--ink)" stroke-width="2"/><line x1="${x(1.74)}" x2="${x(1.74)}" y1="${ym-6}" y2="${ym+6}" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<circle cx="${x(3.25)}" cy="${ym}" r="8" fill="var(--grey)"/><circle cx="${x(1.09)}" cy="${ym}" r="8" fill="var(--ink)"/>`;
+ s+=`<text class="lab" x="${x(1.09)}" y="${ym+26}" text-anchor="middle">Test: 1.09×</text><text x="${x(3.25)}" y="${ym+26}" text-anchor="middle">Platform: 3.25×</text>`;
+ s3.innerHTML=s;
+}
+const ro2=new ResizeObserver(()=>{draw2();draw3()});ro2.observe(s2);ro2.observe(s3);
+}
+</script>
+</body>
+</html>
