@@ -7,7 +7,7 @@
 // Scenes: "flip", "guess", "merge", "bot", "ifthen", "puzzle"
 // Parts:  "flip_tile" (n = 1, 2, 4 or 8), "flip_stand", "cup" (n = 1..8 for the letter),
 //         "half_tray", "pawn", "arrow_tile" (n: 0 forward, 1 left, 2 right),
-//         "loop_tile" (n = repeat count), "grid", "token_round", "token_square",
+//         "loop_tile" (n = repeat count), "grid", "program_tray", "token_round", "token_square",
 //         "bin" (n: 0 yes, 1 no), "puzzle_base", "disc" (n = 1..5)
 
 use <../swap-squad-kit/swap_squad.scad>
@@ -191,20 +191,42 @@ module grid(cells=5) {
     }
 }
 
+// Program tray: kids line up arrow tiles (and Loop Tiles) left to right, then run the program.
+// The channel is wide enough for a Loop Tile bracket; numbers 1-8 on the front lip mark the steps.
+pt_slots = 8; pt_pitch = 30; pt_in_w = 36; pt_floor = 2; pt_h = 6; pt_wall = 4; pt_lip = 12;
+pt_in_l = pt_slots*pt_pitch;
+module program_tray() {
+    ow = pt_wall + pt_in_w + pt_lip;
+    difference() {
+        translate([0, (pt_wall - pt_lip)/2, 0]) rbox(pt_in_l + 2*pt_wall, ow, pt_h, 4);
+        translate([0,0,pt_floor]) rbox(pt_in_l, pt_in_w, pt_h, 2);
+        for (i = [0:pt_slots-1])
+            translate([-pt_in_l/2 + (i + .5)*pt_pitch, -pt_in_w/2 - pt_lip/2, pt_h - .8])
+                linear_extrude(1) text(str(i+1), size=7, font=font, halign="center", valign="center");
+    }
+}
+function pt_x(i) = -pt_in_l/2 + (i + .5)*pt_pitch;
+
 module scene_bot() {
-    translate([0,40,0]) {
+    translate([0,50,0]) {
         grid();
         color(rainbow[5]) translate([-2*cell, -2*cell, 0]) rotate([0,0,-90]) pawn();
         color(sun) translate([0, 2*cell, 0]) linear_extrude(3)
             offset(1) polygon([for (a = [0:9]) let(r = a%2 ? 4.5 : 11) [r*sin(a*36), r*cos(a*36)]]);
     }
-    // program: forward, forward, left, [forward forward] x2 reaches the star
-    y = -72;
-    seq = [0,0,1];
-    for (i = [0:2])
-        translate([-110 + i*(tile+4), y, 0]) arrow_tile(seq[i], cream, rainbow[[3,3,6][i]]);
-    translate([46, y, 0]) loop_tile(2);
-    for (i = [0:1]) translate([46 - 14 + i*(tile+2) + 0.5, y, 1.6]) arrow_tile(0);
+    // program in the tray: forward, forward, left, [forward forward] x2 reaches the star
+    y = -86;
+    translate([0, y, 0]) {
+        color(cream) program_tray();
+        seq = [0,0,1];
+        for (i = [0:2])
+            translate([pt_x(i), 0, pt_floor]) arrow_tile(seq[i], cream, rainbow[[3,3,6][i]]);
+        lx = pt_x(3) - 15 + 52.5 + 1;     // bracket starts just after step 3
+        translate([lx, 0, pt_floor]) {
+            loop_tile(2);
+            for (i = [0:1]) translate([-14 + i*(tile+2) + 0.5, 0, 1.6]) arrow_tile(0);
+        }
+    }
 }
 
 // ---------------------------------------------------------------- If-Then Sorter
@@ -277,7 +299,8 @@ if (part == "half_tray")    half_tray();
 if (part == "pawn")         pawn();
 if (part == "arrow_tile")   arrow_tile(n);
 if (part == "loop_tile")    loop_tile(n);
-if (part == "grid")         grid();
+if (part == "grid")         translate([0,0,1.5]) grid();
+if (part == "program_tray") program_tray();
 if (part == "token_round")  token_round();
 if (part == "token_square") token_square();
 if (part == "bin")          bin(n == 0);

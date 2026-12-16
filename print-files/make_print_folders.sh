@@ -34,7 +34,7 @@ swap_squad 4-split-and-merge/swap-squad-parts
 
 # 5 Bot Commands
 mkdir -p 5-bot-commands/ams
-cp $KC/bot_pawn.stl $KC/arrow_{forward,left,right}.stl 5-bot-commands/
+cp $KC/bot_pawn.stl $KC/arrow_{forward,left,right}.stl $KC/program_tray.stl $KC/grid_mat.stl 5-bot-commands/
 cp $KC/ams/arrow_*_{base,top}.stl 5-bot-commands/ams/
 
 # 6 Loop Tiles (add-on for Bot Commands)
