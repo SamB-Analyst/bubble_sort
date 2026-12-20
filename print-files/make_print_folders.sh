@@ -54,6 +54,7 @@ cp $KC/puzzle_base.stl $KC/disc_{1..5}.stl 8-tower-puzzle/
 for d in [1-8]-*/; do
   d=${d%/}
   cp "notes/$d.md" "$d/README.md"
+  cp LICENSE.md "$d/LICENSE.md"
   (rm -f "zips/$d.zip"; zip -qr -X "zips/$d.zip" "$d")
 done
 echo "Rebuilt $(ls -d [1-8]-*/ | wc -l) toy folders and $(ls zips | wc -l) zips."

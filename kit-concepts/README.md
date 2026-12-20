@@ -37,3 +37,7 @@ Notes for test printing:
 - Arrow tiles: cream tile with a coloured arrow (green forward, purple turns). With the AMS, import the `stl/ams/` pair as one object and give each part a slot; without it, pause at 4 mm and swap filament.
 - Guess My Tower cups export upside down, ready to print with the open side down. No supports needed.
 - The tower and tray sizes match `../swap-squad-kit/swap_squad.scad`. Keep the two files in step.
+
+## Licence
+
+CC BY-NC 4.0: free to print, change and share, but not to sell. See [`LICENSE.md`](LICENSE.md).

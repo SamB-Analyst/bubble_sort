@@ -81,3 +81,8 @@ Export a part from the command line:
 openscad -D 'part="tower"' -D n=5 -o tower_5.stl swap_squad.scad
 openscad -D 'part="tray"' -o tray.stl swap_squad.scad
 ```
+
+## Licence
+
+The designs and files in this folder are licensed under CC BY-NC 4.0: free to print, change and
+share, but not to sell. See [`LICENSE.md`](LICENSE.md).

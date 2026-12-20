@@ -27,3 +27,8 @@ Swap Squad is the finished design. Toys 2–8 are first drafts that haven't been
 
 The source files live in `swap-squad-kit/stl/` and `kit-concepts/stl/`, and the per-toy notes in
 `notes/`. After changing any of them, run `./make_print_folders.sh` to rebuild the folders and ZIPs.
+
+## Licence
+
+CC BY-NC 4.0: free to print for yourself, your classroom or troop, change and share, but not to
+sell. Each toy folder and ZIP includes a copy of [`LICENSE.md`](LICENSE.md).
