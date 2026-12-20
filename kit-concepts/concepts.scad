@@ -6,7 +6,7 @@
 //
 // Scenes: "flip", "guess", "merge", "bot", "ifthen", "puzzle"
 // Parts:  "flip_tile" (n = 1, 2, 4 or 8), "flip_stand", "cup" (n = 1..8 for the letter),
-//         "half_tray", "pawn", "arrow_tile" (n: 0 forward, 1 left, 2 right),
+//         "half_tray", "pawn", "start_tile", "end_tile", "arrow_tile" (n: 0 forward, 1 left, 2 right),
 //         "loop_tile" (n = repeat count), "grid", "program_tray", "token_round", "token_square",
 //         "bin" (n: 0 yes, 1 no), "puzzle_base", "disc" (n = 1..5)
 
@@ -175,12 +175,78 @@ module loop_tile(times, slots=2, c=ink) {
         text(str("x", times), size=8, font=font, halign="center", valign="center");
 }
 
+// ---- Little Loops Lab logo colours (also the four AMS slots for the robot and Start/End tiles)
+l_cream = "#f7f4ec"; l_navy = "#232d49"; l_yellow = "#f8b134"; l_coral = "#e96c59";
+module colour_part(name, c) { if (piece == "all" || piece == name) color(c) children(); }
+
+// Robot pawn in the style of the logo: rounded head, face screen, yellow and coral ears,
+// infinity-loop antenna. The face points +y, so it shows which way the robot is facing.
+// Exported lying on its back (face up), so the face colours print in the top layers only.
+rb_w = 22; rb_h = 19; rb_d = 15; rb_r = 6; rb_f = 0.8;   // head size, corner radius, face relief
+module on_front(h=rb_f) translate([0, rb_d/2 + h, 0]) rotate([90,0,0]) linear_extrude(h) children();
+module rr2(w, h, r) offset(r) offset(-r) square([w, h], center=true);
+
+module pawn_head() translate([0, rb_d/2, rb_h/2]) rotate([90,0,0]) linear_extrude(rb_d) rr2(rb_w, rb_h, rb_r);
+module pawn_navy() on_front() {          // face screen outline, eyes and smile
+    translate([0, rb_h/2]) difference() { rr2(16, 12, 3.5); rr2(13.6, 9.6, 2.4); }
+    for (x = [-3.4, 3.4]) translate([x, rb_h/2 + 1.2]) circle(d=3.2);
+    translate([0, rb_h/2 - 0.6]) intersection() {
+        difference() { circle(r=2.6); circle(r=1.6); }
+        translate([-4, -4]) square([8, 3.6]);
+    }
+}
+module ear(side) {
+    translate([side*(rb_w/2 + 0.6), 0, rb_h/2]) cube([2.6, 9, 9], center=true);
+    translate([side*(rb_w/2 + 2.6), 0, rb_h/2]) cube([2, 3, 3], center=true);
+}
+module ring(x) translate([x, -rb_d/2 + 3, rb_h + 9.5]) rotate([90,0,0]) linear_extrude(3) difference() { circle(d=8.6); circle(d=4.4); }
+// ears: yellow on the left, coral on the right as you look at the face, like the logo
+module pawn_yellow() {
+    ear(1);
+    translate([0, 0, rb_h - 0.5]) linear_extrude(2.3) rr2(9, rb_d, 1.2);      // antenna cap
+    translate([-1.75, -rb_d/2, rb_h + 1.5]) cube([3.5, 3, 6.5]);             // stem reaches into the loop
+    ring(3.4);
+}
+module pawn_coral() difference() {
+    union() {
+        on_front() for (x = [-4.6, 4.6]) translate([x, rb_h/2 - 2]) scale([1.4, 0.8]) circle(d=2.2);  // cheeks
+        ear(-1);
+        ring(-3.4);
+    }
+    pawn_yellow();
+}
+// The parts don't overlap, so each one can take its own AMS slot in the slicer.
 module pawn() {
-    // round robot that faces +y; the nose shows which way it is pointing
-    cylinder(d=20, h=14);
-    translate([0,0,14]) scale([1,1,.55]) sphere(d=20);
-    translate([0,9,7]) rotate([-90,0,0]) cylinder(d1=8, d2=0, h=7);
-    for (x = [-4,4]) translate([x,7.6,15]) sphere(d=3.4);
+    colour_part("base", l_cream) difference() { pawn_head(); pawn_yellow(); pawn_coral(); }
+    colour_part("navy", l_navy) pawn_navy();
+    colour_part("yellow", l_yellow) pawn_yellow();
+    colour_part("coral", l_coral) pawn_coral();
+}
+
+// Start and End tiles go on the grid: place them first, then plan the path between them.
+gt = 28; gt_t = 3; gt_top = 1;
+module start_tile() {
+    colour_part("base", l_cream) rbox(gt, gt, gt_t, 3);
+    colour_part("navy", l_navy) translate([0,0,gt_t]) linear_extrude(gt_top) {
+        translate([0, 4.5]) {                                  // little robot face from the logo
+            difference() { rr2(15, 11, 3.5); rr2(12.4, 8.4, 2.4); }
+            for (x = [-3, 3]) translate([x, 1]) circle(d=2.6);
+            translate([0, -0.8]) intersection() {
+                difference() { circle(r=2.3); circle(r=1.3); }
+                translate([-4, -4]) square([8, 3.4]);
+            }
+        }
+        translate([0, -8]) text("START", size=4.2, font=font, halign="center", valign="center");
+    }
+}
+module star2d(ro=8, ri=3.8) polygon([for (a = [0:9]) let(r = a%2 ? ri : ro) [r*sin(a*36), r*cos(a*36)]]);
+module end_tile() {
+    colour_part("base", l_cream) rbox(gt, gt, gt_t, 3);
+    colour_part("navy", l_navy) translate([0,0,gt_t]) linear_extrude(gt_top) {
+        translate([0, 3.5]) difference() { offset(1) star2d(); star2d(); }
+        translate([0, -8.5]) text("END", size=4.6, font=font, halign="center", valign="center");
+    }
+    colour_part("yellow", l_yellow) translate([0, 3.5, gt_t]) linear_extrude(gt_top) star2d();
 }
 
 module grid(cells=5) {
@@ -210,9 +276,8 @@ function pt_x(i) = -pt_in_l/2 + (i + .5)*pt_pitch;
 module scene_bot() {
     translate([0,50,0]) {
         grid();
-        color(rainbow[5]) translate([-2*cell, -2*cell, 0]) rotate([0,0,-90]) pawn();
-        color(sun) translate([0, 2*cell, 0]) linear_extrude(3)
-            offset(1) polygon([for (a = [0:9]) let(r = a%2 ? 4.5 : 11) [r*sin(a*36), r*cos(a*36)]]);
+        translate([-2*cell, -2*cell, 0]) { start_tile(); translate([0,0,gt_t]) rotate([0,0,-90]) pawn(); }
+        translate([0, 2*cell, 0]) end_tile();
     }
     // program in the tray: forward, forward, left, [forward forward] x2 reaches the star
     y = -86;
@@ -296,7 +361,9 @@ if (part == "flip_tile")    flip_tile(n);
 if (part == "flip_stand")   flip_stand();
 if (part == "cup")          translate([0,0,cup_h]) rotate([180,0,0]) cup(n);
 if (part == "half_tray")    half_tray();
-if (part == "pawn")         pawn();
+if (part == "pawn")         translate([0,0,rb_d/2]) rotate([90,0,0]) pawn();
+if (part == "start_tile")   start_tile();
+if (part == "end_tile")     end_tile();
 if (part == "arrow_tile")   arrow_tile(n);
 if (part == "loop_tile")    loop_tile(n);
 if (part == "grid")         translate([0,0,1.5]) grid();
