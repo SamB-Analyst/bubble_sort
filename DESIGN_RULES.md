@@ -11,7 +11,7 @@ numbers marked *test* on the first prints.
 | Walls kids squeeze or lift (cups, bins) | 2 mm or more |
 | Other walls and floors | 1.6 mm or more |
 | Smallest printed feature (lines, dots, eye highlights) | 1 mm or more |
-| Uprights (pegs, stems) | 10 mm or more across, with a fillet at the base |
+| Uprights (pegs) | 12 mm or more across, with a wide fillet at the base (stress-tested) |
 | Raised colour details | 0.8–1.6 mm tall |
 | Pressed-in details | 0.6 mm deep, never more than a third of the wall |
 | Thin parts that hang out (robot ears, antenna) | reach down to the print plate, so nothing is printed in mid-air |

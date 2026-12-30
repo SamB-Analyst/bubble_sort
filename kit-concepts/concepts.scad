@@ -197,12 +197,13 @@ module pawn_coral_front2d() {
     for (sx = [-1, 1]) translate([sx*4.4, sc_z - 1.5]) scale([1.3, 0.75]) circle(d=2.2);  // cheeks
     translate([3.8, 2.6]) circle(d=1.2);                                                  // second dot
 }
-// infinity loop: a lemniscate drawn with a 2.8 mm stroke
+// infinity loop: a lemniscate drawn with a 3.6 mm stroke. Stem 6 mm wide and antenna 5.5 mm
+// thick: a stress test of a 20 N push on a 3.8 x 4 mm stem failed (factor 1.5 of 2).
 lem_a = 8;
 function lem(t) = let(s = sin(t), c = cos(t)) [lem_a*c/(1 + s*s), lem_a*s*c/(1 + s*s)];
 module lemniscate2d() for (i = [0:71]) hull() {
-    translate(lem(i*5)) circle(d=2.8, $fn=20);
-    translate(lem(i*5 + 5)) circle(d=2.8, $fn=20);
+    translate(lem(i*5)) circle(d=3.6, $fn=20);
+    translate(lem(i*5 + 5)) circle(d=3.6, $fn=20);
 }
 ant_z = rb_h + 10;      // centre of the loop
 module back_slab(t) translate([0, -rb_d/2 + t, 0]) rotate([90,0,0]) linear_extrude(t) children();
@@ -214,14 +215,14 @@ module pawn_yellow() {
     ear3d(1);
     translate([0, rb_d/2, 0]) rotate([90,0,0]) linear_extrude(rb_d)            // cap, full depth
         polygon([[-5.5, rb_h - 0.6], [5.5, rb_h - 0.6], [4, rb_h + 2.4], [-4, rb_h + 2.4]]);
-    back_slab(4) translate([-1.9, rb_h + 2]) square([3.8, ant_z - rb_h - 2]);   // stem
-    back_slab(4) translate([0, ant_z]) intersection() { lemniscate2d(); translate([0, -10]) square([20, 20]); }
+    back_slab(5.5) translate([-3, rb_h + 2]) square([6, ant_z - rb_h - 2]);   // stem
+    back_slab(5.5) translate([0, ant_z]) intersection() { lemniscate2d(); translate([0, -10]) square([20, 20]); }
 }
 module pawn_coral() difference() {
     union() {
         on_front() pawn_coral_front2d();
         ear3d(-1);
-        back_slab(4) translate([0, ant_z]) intersection() { lemniscate2d(); translate([-20, -10]) square([20, 20]); }
+        back_slab(5.5) translate([0, ant_z]) intersection() { lemniscate2d(); translate([-20, -10]) square([20, 20]); }
     }
     pawn_yellow();
 }
@@ -344,13 +345,14 @@ module scene_ifthen() {
 }
 
 // ---------------------------------------------------------------- Tower Puzzle
-// Pegs are 10 mm thick with a fillet at the base and a rounded top.
-pz_gap = 62; pz_peg = 10; pz_hole = 11.6;
+// Pegs are 12 mm thick with a wide fillet at the base and a rounded top. A stress test of a
+// 30 N sideways pull on a 10 mm peg failed where the layers meet the fillet (factor 1.83 of 2).
+pz_gap = 62; pz_peg = 12; pz_hole = 13.6;
 module puzzle_base() difference() {
     union() {
         cbox(3*pz_gap + 14, 56, 6, 6);
         for (i = [-1:1]) translate([i*pz_gap, 0, 5.9]) {
-            cylinder(d1=pz_peg + 6, d2=pz_peg, h=3);
+            cylinder(d1=pz_peg + 8, d2=pz_peg, h=4);
             cylinder(d=pz_peg, h=40);
             translate([0,0,40]) scale([1,1,0.6]) sphere(d=pz_peg);
         }
