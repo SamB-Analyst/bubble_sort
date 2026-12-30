@@ -18,7 +18,7 @@ unit    = 6;         // height added per step; also dot spacing
 dot_d   = 3.6;       // counting dot diameter
 dot_dep = 1.0;
 num_dep = 1.0;       // top number deboss depth
-font    = "Liberation Sans:style=Bold";
+font    = "Fredoka Light:style=Bold";   // brand lettering (Fredoka, SIL Open Font Licence)
 
 clear   = 0.3;       // fit clearance per side
 pocket  = side + 2*clear;
@@ -35,6 +35,8 @@ win_in_l = pitch + pocket + 1.4;
 win_in_w = pocket + 2.4;
 
 colours = ["#e63946","#f4a261","#f2c84b","#7cc66b","#2a9d8f","#3a86ff","#8a5cf5","#ff70a6"];
+
+use <../fonts/Fredoka-Bold.ttf>
 
 $fn = 48;
 
@@ -75,6 +77,9 @@ module tray() {
         for (i = [0:count-1])
             translate([-(count-1)*pitch/2 + i*pitch, -tray_w/2, tray_t])
                 rotate([0,90,0]) cylinder(d=5, h=10, center=true);
+        // brand name pressed 0.6 mm into the underside, mirrored so it reads from below
+        translate([0,0,-0.01]) linear_extrude(0.61) mirror([1,0,0])
+            text("LITTLE LOOPS LAB", size=6, font=font, halign="center", valign="center");
     }
 }
 

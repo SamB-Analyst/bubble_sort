@@ -24,8 +24,9 @@ cp $KC/ams/flip_tile_*_{base,top}.stl 2-binary-flip-cards/ams/
 
 # 3 Guess My Tower (needs a Swap Squad set)
 mkdir -p 3-guess-my-tower
-cp $KC/cup_{A..H}.stl 3-guess-my-tower/
-swap_squad 3-guess-my-tower/swap-squad-parts
+cp $KC/cup_{A..H}.stl $KC/guess_tray.stl 3-guess-my-tower/
+mkdir -p 3-guess-my-tower/swap-squad-parts
+cp $SS/tower_{1..8}.stl 3-guess-my-tower/swap-squad-parts/
 
 # 4 Split & Merge (needs a Swap Squad set)
 mkdir -p 4-split-and-merge
@@ -34,8 +35,8 @@ swap_squad 4-split-and-merge/swap-squad-parts
 
 # 5 Bot Commands
 mkdir -p 5-bot-commands/ams
-cp $KC/bot_pawn.stl $KC/start_tile.stl $KC/end_tile.stl $KC/arrow_{forward,left,right}.stl $KC/program_tray.stl $KC/grid_mat.stl 5-bot-commands/
-cp $KC/ams/arrow_*_{base,top}.stl $KC/ams/bot_pawn_*.stl $KC/ams/start_tile_*.stl $KC/ams/end_tile_*.stl 5-bot-commands/ams/
+cp $KC/bot_pawn.stl $KC/{start,end,wall,gem}_tile.stl $KC/arrow_{forward,left,right}.stl $KC/program_tray.stl $KC/grid_mat.stl 5-bot-commands/
+cp $KC/ams/arrow_*_{base,top}.stl $KC/ams/bot_pawn_*.stl $KC/ams/{start,end,wall,gem}_tile_*.stl $KC/ams/grid_mat_*.stl 5-bot-commands/ams/
 
 # 6 Loop Tiles (add-on for Bot Commands)
 mkdir -p 6-loop-tiles/ams

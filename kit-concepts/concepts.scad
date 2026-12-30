@@ -1,275 +1,300 @@
-// Little Loops Lab: concept models for the kits after Swap Squad.
-// These are first drafts for pictures and test prints, not final products.
+// Little Loops Lab: models for the kits after Swap Squad.
+// First drafts for pictures and test prints; nothing here has been printed yet.
+// Design rules: ../DESIGN_RULES.md. Check exports with ../tools/check_designs.py.
 //
 // Preview one kit:  openscad -D 'scene="flip"' -o flip.png concepts.scad
 // Export one part:  openscad -D 'part="flip_tile"' -D n=4 -o flip_tile_4.stl concepts.scad
+// Export one colour of a part (AMS):  add -D 'piece="navy"' (or base, top, yellow, coral)
 //
 // Scenes: "flip", "guess", "merge", "bot", "ifthen", "puzzle"
 // Parts:  "flip_tile" (n = 1, 2, 4 or 8), "flip_stand", "cup" (n = 1..8 for the letter),
-//         "half_tray", "pawn", "start_tile", "end_tile", "arrow_tile" (n: 0 forward, 1 left, 2 right),
-//         "loop_tile" (n = repeat count), "grid", "program_tray", "token_round", "token_square",
-//         "bin" (n: 0 yes, 1 no), "puzzle_base", "disc" (n = 1..5)
+//         "guess_tray", "half_tray", "pawn", "start_tile", "end_tile", "wall_tile",
+//         "gem_tile", "arrow_tile" (n: 0 forward, 1 left, 2 right), "loop_tile" (n = repeats),
+//         "grid", "program_tray", "token_round", "token_square", "bin" (n: 0 yes, 1 no),
+//         "puzzle_base", "disc" (n = 1..5)
 
 use <../swap-squad-kit/swap_squad.scad>
+use <../fonts/Fredoka-Bold.ttf>
 
 scene = "flip";
 part  = "";
-piece = "all";   // two-colour parts: "base", "top" (the raised colour) or "all"
+piece = "all";   // colour parts for the AMS: "base", "top", "navy", "yellow", "coral" or "all"
 n     = 1;
 
-font  = "Liberation Sans:style=Bold";
+font  = "Fredoka Light:style=Bold";   // rounded brand lettering (Fredoka, SIL Open Font Licence)
+brand = "LITTLE LOOPS LAB";
 $fn   = 48;
 
-rainbow = ["#e63946","#f4a261","#f2c84b","#7cc66b","#2a9d8f","#3a86ff","#8a5cf5","#ff70a6"];
-cream   = "#f7f4ec";
-ink     = "#222222";
-sun     = "#ffcf3a";
+// ---- Little Loops Lab colours: also the four AMS slots
+l_cream = "#f7f4ec"; l_navy = "#232d49"; l_yellow = "#f8b134"; l_coral = "#e96c59";
+l_orange = "#ebaa5a"; l_teal = "#2a9d8f";
+rainbow = ["#e63946","#f4a261","#f2c84b","#7cc66b","#2a9d8f","#3a86ff","#8a5cf5","#ff70a6"];  // tower colours
 
-module rbox(l, w, h, r) {
-    linear_extrude(h) offset(r) offset(-r) square([l, w], center=true);
+module colour_part(name, c) { if (piece == "all" || piece == name) color(c) children(); }
+module rr2(w, h, r) offset(r) offset(-r) square([w, h], center=true);
+module rbox(l, w, h, r) linear_extrude(h) rr2(l, w, r);
+
+// Rounded box with a 0.6 mm chamfer on the top edges and 0.4 mm at the bottom (no sharp edges,
+// no elephant's foot). Used for everything kids hold.
+module cbox(l, w, h, r, c=0.6, cb=0.4) hull() {
+    linear_extrude(0.01) rr2(l - 2*cb, w - 2*cb, max(r - cb, 0.5));
+    translate([0,0,cb]) linear_extrude(h - c - cb) rr2(l, w, r);
+    translate([0,0,h - 0.01]) linear_extrude(0.01) rr2(l - 2*c, w - 2*c, max(r - c, 0.5));
 }
+// "LITTLE LOOPS LAB" pressed 0.6 mm into the underside, mirrored so it reads from below.
+module brand_under(size=5) translate([0,0,-0.01]) linear_extrude(0.61) mirror([1,0,0])
+    text(brand, size=size, font=font, halign="center", valign="center");
+module label(s, size) text(s, size=size, font=font, halign="center", valign="center");
 
 // ---------------------------------------------------------------- Swap Squad (copied sizes)
 side = 20; base_h = 10; unit = 6; pitch = 24; tray_t = 5; pocket_dep = 2.5;
 function th(k) = base_h + (k-1)*unit;
 
 // ---------------------------------------------------------------- Binary Flip Cards
-// Four tiles with 1, 2, 4 and 8 raised dots on the front and a blank back.
-// Stand a tile face-forward to "turn it on", flip it round to "turn it off".
-fl_w = 34; fl_h = 46; fl_t = 4; fl_dot = 6;
-
+// Four cards with 1, 2, 4 and 8 raised dots and the number at the top; the back is blank.
+// Face forward = "on", turned round = "off". The stand's slots are labelled 8 4 2 1.
+fl_w = 34; fl_h = 46; fl_t = 4; fl_dot = 5.5;
 module flip_tile(v) {
-    if (piece != "top") rbox(fl_w, fl_h, fl_t, 4);
-    // dots: 1 -> 1x1, 2 -> 1x2, 4 -> 2x2, 8 -> 2x4; with the AMS, print dots and number in white
+    colour_part("base", l_navy) cbox(fl_w, fl_h, fl_t, 4);
     cols = v >= 4 ? 2 : 1;
     rows = v / cols;
-    if (piece != "base") {
+    colour_part("top", l_cream) translate([0,0,fl_t - 0.01]) linear_extrude(1.2) {
         for (c = [0:cols-1], r = [0:rows-1])
-            translate([(c - (cols-1)/2)*11, (r - (rows-1)/2)*9 + 3, fl_t])
-                cylinder(d=fl_dot, h=1.2);
-        translate([0, -fl_h/2 + 5, fl_t])
-            linear_extrude(1) text(str(v), size=6, font=font, halign="center", valign="center");
+            translate([(c - (cols-1)/2)*11, (r - (rows-1)/2)*7.5 + 1]) circle(d=fl_dot);
+        translate([0, fl_h/2 - 6]) label(str(v), 6.5);
     }
 }
-
-fl_gap = 40;
-module flip_stand() {
-    difference() {
-        rbox(4*fl_gap + 6, 22, 8, 4);
-        for (i = [0:3]) translate([(i-1.5)*fl_gap, 0, 3]) cube([fl_w + 1, fl_t + 0.8, 10], center=true);
-    }
+fl_gap = 40; fl_sd = 28; fl_sh = 12; fl_slot = 9;
+module flip_stand() difference() {
+    cbox(4*fl_gap + 8, fl_sd, fl_sh, 5);
+    for (i = [0:3]) translate([(i-1.5)*fl_gap, 0, fl_sh - fl_slot + fl_slot/2 + 0.5])
+        cube([fl_w + 1.2, fl_t + 0.8, fl_slot + 1], center=true);
+    for (i = [0:3]) translate([(i-1.5)*fl_gap, -fl_sd/2 + 6, fl_sh - 0.6]) linear_extrude(1)
+        label(str([8,4,2,1][i]), 6.5);
+    brand_under(6);
 }
-
 module scene_flip() {
     on = [1,1,0,1];   // 8 4 2 1 -> 1101 = 13
-    vals = [8,4,2,1];
-    color(cream) flip_stand();
+    color(l_cream) flip_stand();
     for (i = [0:3])
-        translate([(i-1.5)*fl_gap, 0, 3 + fl_h/2])
-            rotate([90,0,on[i] ? 0 : 180]) translate([0,0,-fl_t/2])
-                color(on[i] ? rainbow[[7,5,2,0][i]] : "#d9d6cc") flip_tile(vals[i]);
-    // answer card
-    color(ink) translate([0,-28,0]) rbox(46, 18, 2, 3);
-    color(sun) translate([0,-28,2]) linear_extrude(1)
-        text("= 13", size=9, font=font, halign="center", valign="center");
+        translate([(i-1.5)*fl_gap, 0, fl_sh - fl_slot + fl_h/2])
+            rotate([90,0,on[i] ? 0 : 180]) translate([0,0,-fl_t/2]) flip_tile([8,4,2,1][i]);
+    color(l_navy) translate([0,-34,0]) cbox(46, 16, 2, 3);
+    color(l_yellow) translate([0,-34,1.99]) linear_extrude(1) label("= 13", 8);
 }
 
 // ---------------------------------------------------------------- Guess My Tower
-// Eight cups hide the sorted towers. Kids guess which cup hides the target and
-// learn to always lift the middle one.
-cup_in = side + 1.6; cup_wall = 1.6; cup_h = th(8) + 3;
-module cup(k) {
-    o = cup_in + 2*cup_wall;
-    difference() {
-        rbox(o, o, cup_h, 3);
-        translate([0,0,-0.1]) rbox(cup_in, cup_in, cup_h - 1.6 + 0.1, 2);
-        translate([0,0,cup_h - 0.8]) linear_extrude(1)
-            text("?", size=12, font=font, halign="center", valign="center");
-        // letter on the front so kids can call out their guess
-        translate([0, -o/2 + 0.6, cup_h/2]) rotate([90,0,0]) linear_extrude(1)
-            text(chr(64 + k), size=10, font=font, halign="center", valign="center");
-    }
+// Eight lettered cups hide the sorted towers. Kids learn to lift the middle cup first.
+// The cups are wider than the Swap Squad pocket spacing, so they get their own tray.
+cup_wall = 2; cup_in = side + 1.6; cup_o = cup_in + 2*cup_wall; cup_h = th(8) + 4.4;
+module cup(k) difference() {
+    cbox(cup_o, cup_o, cup_h, 4);
+    translate([0,0,-0.1]) rbox(cup_in, cup_in, cup_h - 2.4 + 0.1, 3);
+    translate([0,0,cup_h - 0.6]) linear_extrude(1) label("?", 13);
+    translate([0, -cup_o/2 + 0.6, cup_h/2 + 4]) rotate([90,0,0]) linear_extrude(1) label(chr(64 + k), 11);
 }
-
+gt_pitch = 28;
+module guess_tray() difference() {
+    l = 7*gt_pitch + side + 16;
+    cbox(l, 32, tray_t, 4);
+    for (i = [0:7]) translate([(i-3.5)*gt_pitch, 0, tray_t - pocket_dep])
+        rbox(side + 0.6, side + 0.6, pocket_dep + 0.1, 2.5);
+    brand_under(5);
+}
 module scene_guess() {
-    // tray with sorted towers; cups over all but the middle one, which is lifted
-    color(cream) translate([0,0,0]) tray();
+    color(l_cream) guess_tray();
     for (i = [0:7]) {
-        x = -3.5*pitch + i*pitch;
-        if (i == 3 || i == 5)
-            color(rainbow[i]) translate([x,0,tray_t - pocket_dep]) tower(i+1);
+        x = (i-3.5)*gt_pitch;
+        if (i == 3 || i == 5) color(rainbow[i]) translate([x,0,tray_t - pocket_dep]) tower(i+1);
         lifted = (i == 3);
-        if (i != 5)
-            color(lifted ? sun : "#3d4150")
-                translate([x, lifted ? -34 : 0, lifted ? tray_t + 40 : tray_t - pocket_dep]) cup(i+1);
+        if (i != 5) color(lifted ? l_yellow : l_navy)
+            translate([x, lifted ? -36 : 0, lifted ? tray_t + 44 : tray_t - pocket_dep]) cup(i+1);
     }
-    // the "higher or lower" card
-    color(ink) translate([0,-42,0]) rbox(70, 18, 2, 3);
-    color(sun) translate([0,-42,2]) linear_extrude(1)
-        text("higher or lower?", size=6, font=font, halign="center", valign="center");
+    color(l_navy) translate([0,-46,0]) cbox(78, 16, 2, 3);
+    color(l_yellow) translate([0,-46,1.99]) linear_extrude(1) label("higher or lower?", 6);
 }
 
 // ---------------------------------------------------------------- Split & Merge
-// Two 4-pocket half trays. Sort each half, then merge them into the full tray.
-module half_tray() {
-    l = 4*pitch + 8;
-    difference() {
-        rbox(l, 30, tray_t, 4);
-        for (i = [0:3]) translate([(i-1.5)*pitch, 0, tray_t - pocket_dep])
-            rbox(side + 0.6, side + 0.6, pocket_dep + 0.1, 2.5);
-    }
+module half_tray() difference() {
+    cbox(4*pitch + 8, 30, tray_t, 4);
+    for (i = [0:3]) translate([(i-1.5)*pitch, 0, tray_t - pocket_dep])
+        rbox(side + 0.6, side + 0.6, pocket_dep + 0.1, 2.5);
+    brand_under(4.2);
 }
-
 module scene_merge() {
     left = [2,5,7,8]; right = [1,3,4,6];
     for (s = [0:1]) {
         set = s == 0 ? left : right;
         translate([(s == 0 ? -1 : 1)*(2*pitch + 14), 48, 0]) {
-            color(s == 0 ? "#cfe8f3" : "#f6dfe6") half_tray();
+            color(s == 0 ? l_yellow : l_coral) half_tray();
             for (i = [0:3]) if (!(s == 1 && i == 0) && !(s == 0 && i == 0) && !(s == 1 && i == 1))
                 color(rainbow[set[i]-1]) translate([(i-1.5)*pitch, 0, tray_t - pocket_dep]) tower(set[i]);
         }
     }
-    // full tray being filled from the two halves: 1, 2, 3 so far
-    color(cream) tray();
-    for (i = [0:2]) color(rainbow[i])
-        translate([-3.5*pitch + i*pitch, 0, tray_t - pocket_dep]) tower(i+1);
+    color(l_cream) tray();
+    for (i = [0:2]) color(rainbow[i]) translate([-3.5*pitch + i*pitch, 0, tray_t - pocket_dep]) tower(i+1);
 }
 
 // ---------------------------------------------------------------- Bot Commands + Loop Tiles
 cell = 30; tile = 26; tile_t = 4;
 
-module arrow2d(kind) {
-    if (kind == 0) {                               // forward
-        translate([-2,-9]) square([4,12]);
-        polygon([[-7,2],[7,2],[0,10]]);
-    } else {                                       // turn left (1) or right (2)
-        mirror([kind == 2 ? 1 : 0, 0]) {
-            translate([2,-9]) square([4,9]);       // shaft up the right side
-            translate([-2,0]) intersection() {     // quarter ring turning left
-                difference() { circle(r=8); circle(r=4); }
-                square([9,9]);
-            }
-            polygon([[-2,1],[-2,11],[-9,6]]);      // head pointing left
-        }
+module arrow2d(kind) offset(r=0.6) offset(delta=-0.6) {      // rounded tips, no sharp points
+    if (kind == 0) {
+        translate([-2.2,-9]) square([4.4,12]);
+        polygon([[-7.5,2],[7.5,2],[0,10.5]]);
+    } else mirror([kind == 2 ? 1 : 0, 0]) {
+        translate([1.8,-9]) square([4.4,9.2]);
+        translate([-2,0]) intersection() { difference() { circle(r=8.2); circle(r=3.8); } square([9,9]); }
+        polygon([[-2,0.6],[-2,11.4],[-9.5,6]]);
     }
 }
-// Print the raised arrow in a second colour: AMS, or a filament change at 4 mm.
-// Tile and arrow colours are only for pictures; pick the real ones in the slicer.
-module arrow_tile(kind, c=cream, a="#7cc66b") {
-    if (piece != "top") color(c) rbox(tile, tile, tile_t, 3);
-    if (piece != "base") color(a) translate([0,0,tile_t]) linear_extrude(1.2) arrow2d(kind);
+module arrow_tile(kind) {
+    colour_part("base", l_cream) cbox(tile, tile, tile_t, 3);
+    colour_part("top", kind == 0 ? l_teal : l_coral) translate([0,0,tile_t - 0.01]) linear_extrude(1.2) arrow2d(kind);
 }
-
-module loop_tile(times, slots=2, c=ink) {
-    // a bracket that wraps `slots` arrow tiles; the tab says how many times to repeat
+module loop_tile(times, slots=2) {
     inner = slots*(tile + 2) + 1;
-    if (piece != "top") color(c) difference() {
+    colour_part("base", l_navy) difference() {
         union() {
-            rbox(inner + 8, tile + 8, 3, 4);
-            translate([-(inner + 8)/2 - 9, 0, 0]) rbox(22, tile + 8, 3, 4);
+            cbox(inner + 8, tile + 8, 3.2, 4);
+            translate([-(inner + 8)/2 - 9, 0, 0]) cbox(22, tile + 8, 3.2, 4);
         }
         translate([0,0,1.6]) rbox(inner, tile + 1, 3, 2);
     }
-    if (piece != "base") color(sun) translate([-(inner + 8)/2 - 9, 0, 3]) linear_extrude(1.2)
-        text(str("x", times), size=8, font=font, halign="center", valign="center");
+    colour_part("top", l_yellow) translate([-(inner + 8)/2 - 9, 0, 3.19]) linear_extrude(1.2) {
+        label(str("x", times), 8);
+    }
 }
 
-// ---- Little Loops Lab logo colours (also the four AMS slots for the robot and Start/End tiles)
-l_cream = "#f7f4ec"; l_navy = "#232d49"; l_yellow = "#f8b134"; l_coral = "#e96c59";
-module colour_part(name, c) { if (piece == "all" || piece == name) color(c) children(); }
-
-// Robot pawn in the style of the logo: rounded head, face screen, yellow and coral ears,
-// infinity-loop antenna. The face points +y, so it shows which way the robot is facing.
-// Exported lying on its back (face up), so the face colours print in the top layers only.
-rb_w = 22; rb_h = 19; rb_d = 15; rb_r = 6; rb_f = 0.8;   // head size, corner radius, face relief
+// Robot pawn drawn from the Little Loops Lab logo: navy outline and face screen with top and
+// bottom panels, big eyes with highlights, coral cheeks, yellow ear on its right, coral ear on its
+// left, yellow cap and stem, and an infinity-loop antenna, yellow and coral. The face points +y.
+// Exported lying on its back: ears, cap and antenna reach the back so everything sits flat.
+rb_w = 22; rb_h = 19; rb_d = 15; rb_r = 6; rb_f = 0.8;
 module on_front(h=rb_f) translate([0, rb_d/2 + h, 0]) rotate([90,0,0]) linear_extrude(h) children();
-module rr2(w, h, r) offset(r) offset(-r) square([w, h], center=true);
-
 module pawn_head() translate([0, rb_d/2, rb_h/2]) rotate([90,0,0]) linear_extrude(rb_d) rr2(rb_w, rb_h, rb_r);
-module pawn_navy() on_front() {          // face screen outline, eyes and smile
-    translate([0, rb_h/2]) difference() { rr2(16, 12, 3.5); rr2(13.6, 9.6, 2.4); }
-    for (x = [-3.4, 3.4]) translate([x, rb_h/2 + 1.2]) circle(d=3.2);
-    translate([0, rb_h/2 - 0.6]) intersection() {
-        difference() { circle(r=2.6); circle(r=1.6); }
+sc_w = 14; sc_h = 9.6; sc_z = rb_h/2 - 0.3;                     // face screen
+module pawn_navy2d() {
+    translate([0, rb_h/2]) difference() { rr2(rb_w, rb_h, rb_r); rr2(rb_w - 2.4, rb_h - 2.4, rb_r - 1.2); }  // outline
+    translate([0, sc_z]) difference() { rr2(sc_w, sc_h, 3); rr2(sc_w - 2, sc_h - 2, 2); }                   // screen
+    for (sx = [-1, 1]) {
+        translate([sx*5, sc_z + sc_h/2 + 1.1]) square([1, 2.4], center=true);   // top panel sides
+        translate([sx*5, sc_z - sc_h/2 - 1.1]) square([1, 2.4], center=true);   // bottom panel sides
+        translate([sx*(sc_w/2 + 1.1), sc_z]) square([2.4, 1], center=true);    // side bars
+        translate([sx*3, sc_z + 0.9]) difference() {                            // eyes with highlights
+            circle(d=3.6);
+            translate([0.6, 0.6]) circle(d=1.2);
+        }
+    }
+    translate([-3.2, rb_h - 2.6]) circle(d=1.2);                                // dot on the top panel
+    translate([2, 2.6]) circle(d=1.2);                                          // dot on the bottom panel
+    translate([0, sc_z - 1.1]) intersection() {                                // smile
+        difference() { circle(r=2.1); circle(r=1.1); }
         translate([-4, -4]) square([8, 3.6]);
     }
 }
-module ear(side) {
-    translate([side*(rb_w/2 + 0.6), 0, rb_h/2]) cube([2.6, 9, 9], center=true);
-    translate([side*(rb_w/2 + 2.6), 0, rb_h/2]) cube([2, 3, 3], center=true);
+module pawn_coral_front2d() {
+    for (sx = [-1, 1]) translate([sx*4.4, sc_z - 1.5]) scale([1.3, 0.75]) circle(d=2.2);  // cheeks
+    translate([3.8, 2.6]) circle(d=1.2);                                                  // second dot
 }
-module ring(x) translate([x, -rb_d/2 + 3, rb_h + 9.5]) rotate([90,0,0]) linear_extrude(3) difference() { circle(d=8.6); circle(d=4.4); }
-// ears: yellow on the left, coral on the right as you look at the face, like the logo
+// infinity loop: a lemniscate drawn with a 2.8 mm stroke
+lem_a = 8;
+function lem(t) = let(s = sin(t), c = cos(t)) [lem_a*c/(1 + s*s), lem_a*s*c/(1 + s*s)];
+module lemniscate2d() for (i = [0:71]) hull() {
+    translate(lem(i*5)) circle(d=2.8, $fn=20);
+    translate(lem(i*5 + 5)) circle(d=2.8, $fn=20);
+}
+ant_z = rb_h + 10;      // centre of the loop
+module back_slab(t) translate([0, -rb_d/2 + t, 0]) rotate([90,0,0]) linear_extrude(t) children();
+module ear3d(sx) translate([sx*(rb_w/2 + 1.1), -rb_d/2 + 11, rb_h/2]) rotate([90,0,0]) {
+    linear_extrude(11) rr2(3.4, 11, 1.6);                                          // ear, from the back
+    translate([sx*2.3, 0, 0]) linear_extrude(7) rr2(2.4, 4.2, 1.1);                // knob
+}
 module pawn_yellow() {
-    ear(1);
-    translate([0, 0, rb_h - 0.5]) linear_extrude(2.3) rr2(9, rb_d, 1.2);      // antenna cap
-    translate([-1.75, -rb_d/2, rb_h + 1.5]) cube([3.5, 3, 6.5]);             // stem reaches into the loop
-    ring(3.4);
+    ear3d(1);
+    translate([0, rb_d/2, 0]) rotate([90,0,0]) linear_extrude(rb_d)            // cap, full depth
+        polygon([[-5.5, rb_h - 0.6], [5.5, rb_h - 0.6], [4, rb_h + 2.4], [-4, rb_h + 2.4]]);
+    back_slab(4) translate([-1.9, rb_h + 2]) square([3.8, ant_z - rb_h - 2]);   // stem
+    back_slab(4) translate([0, ant_z]) intersection() { lemniscate2d(); translate([0, -10]) square([20, 20]); }
 }
 module pawn_coral() difference() {
     union() {
-        on_front() for (x = [-4.6, 4.6]) translate([x, rb_h/2 - 2]) scale([1.4, 0.8]) circle(d=2.2);  // cheeks
-        ear(-1);
-        ring(-3.4);
+        on_front() pawn_coral_front2d();
+        ear3d(-1);
+        back_slab(4) translate([0, ant_z]) intersection() { lemniscate2d(); translate([-20, -10]) square([20, 20]); }
     }
     pawn_yellow();
 }
-// The parts don't overlap, so each one can take its own AMS slot in the slicer.
 module pawn() {
     colour_part("base", l_cream) difference() { pawn_head(); pawn_yellow(); pawn_coral(); }
-    colour_part("navy", l_navy) pawn_navy();
+    colour_part("navy", l_navy) difference() { on_front() pawn_navy2d(); pawn_coral(); }
     colour_part("yellow", l_yellow) pawn_yellow();
     colour_part("coral", l_coral) pawn_coral();
 }
 
-// Start and End tiles go on the grid: place them first, then plan the path between them.
+// Challenge tiles: an adult lays out Start, End, walls and gems on the grid to set a challenge.
 gt = 28; gt_t = 3; gt_top = 1;
+module gtile() colour_part("base", l_cream) cbox(gt, gt, gt_t, 3);
+module on_tile(h=gt_top) translate([0,0,gt_t - 0.01]) linear_extrude(h) children();
 module start_tile() {
-    colour_part("base", l_cream) rbox(gt, gt, gt_t, 3);
-    colour_part("navy", l_navy) translate([0,0,gt_t]) linear_extrude(gt_top) {
-        translate([0, 4.5]) {                                  // little robot face from the logo
-            difference() { rr2(15, 11, 3.5); rr2(12.4, 8.4, 2.4); }
-            for (x = [-3, 3]) translate([x, 1]) circle(d=2.6);
-            translate([0, -0.8]) intersection() {
-                difference() { circle(r=2.3); circle(r=1.3); }
-                translate([-4, -4]) square([8, 3.4]);
-            }
+    gtile();
+    colour_part("navy", l_navy) on_tile() {
+        translate([0, 4.6]) {
+            difference() { rr2(15, 11, 3.5); rr2(12.6, 8.6, 2.4); }
+            for (x = [-3, 3]) translate([x, 0.8]) circle(d=2.8);
+            translate([0, -1]) intersection() { difference() { circle(r=2.2); circle(r=1.2); } translate([-4, -4]) square([8, 3.4]); }
         }
-        translate([0, -8]) text("START", size=4.2, font=font, halign="center", valign="center");
+        translate([0, -7.6]) label("START", 4.8);
     }
 }
-module star2d(ro=8, ri=3.8) polygon([for (a = [0:9]) let(r = a%2 ? ri : ro) [r*sin(a*36), r*cos(a*36)]]);
+module star2d(ro=8, ri=4) offset(r=0.6) offset(delta=-0.6)
+    polygon([for (a = [0:9]) let(r = a%2 ? ri : ro) [r*sin(a*36), r*cos(a*36)]]);
 module end_tile() {
-    colour_part("base", l_cream) rbox(gt, gt, gt_t, 3);
-    colour_part("navy", l_navy) translate([0,0,gt_t]) linear_extrude(gt_top) {
-        translate([0, 3.5]) difference() { offset(1) star2d(); star2d(); }
-        translate([0, -8.5]) text("END", size=4.6, font=font, halign="center", valign="center");
+    gtile();
+    colour_part("navy", l_navy) on_tile() {
+        translate([0, 3.6]) difference() { offset(1.25) star2d(); offset(0.15) star2d(); }
+        translate([0, -8.2]) label("END", 5.2);
     }
-    colour_part("yellow", l_yellow) translate([0, 3.5, gt_t]) linear_extrude(gt_top) star2d();
+    colour_part("yellow", l_yellow) translate([0, 3.6, 0]) on_tile(1.6) star2d();
+}
+module wall_tile() {       // robot can't pass: a low coral wall with brick lines
+    gtile();
+    colour_part("coral", l_coral) translate([0,0,gt_t - 0.01]) difference() {
+        cbox(24, 10, 8, 2.5);
+        for (z = [2.6, 5.4]) translate([0, -5, z]) cube([30, 1.2, 0.6], center=true);
+        for (x = [-6, 6]) translate([x, -5, 1.3]) cube([0.6, 1.2, 2.4], center=true);
+        translate([0, -5, 4]) cube([0.6, 1.2, 2.4], center=true);
+    }
+}
+module gem2d() offset(r=0.5) offset(delta=-0.5) polygon([[-7,2],[-4,6],[4,6],[7,2],[0,-7]]);
+module gem_tile() {         // collect it on the way
+    gtile();
+    colour_part("navy", l_navy) on_tile() difference() { offset(1.25) gem2d(); offset(0.15) gem2d(); };
+    colour_part("yellow", l_yellow) on_tile(1.6) gem2d();
 }
 
 module grid(cells=5) {
-    color(cream) translate([0,0,-1.5]) rbox(cells*cell + 6, cells*cell + 6, 1.5, 4);
-    color("#c9c5b9") for (i = [0:cells]) {
-        translate([-cells*cell/2 + i*cell, 0, 0]) cube([1, cells*cell, 0.6], center=true);
-        translate([0, -cells*cell/2 + i*cell, 0]) cube([cells*cell, 1, 0.6], center=true);
+    colour_part("base", l_cream) difference() {
+        translate([0,0,-1.5]) cbox(cells*cell + 6, cells*cell + 6, 1.5, 4, 0.4, 0.3);
+        translate([0,0,-1.5]) brand_under(6);
+    }
+    colour_part("navy", l_navy) translate([0,0,-0.01]) linear_extrude(0.6) for (i = [0:cells]) {
+        translate([-cells*cell/2 + i*cell, 0]) square([1.2, cells*cell + 1.2], center=true);
+        translate([0, -cells*cell/2 + i*cell]) square([cells*cell + 1.2, 1.2], center=true);
     }
 }
 
-// Program tray: kids line up arrow tiles (and Loop Tiles) left to right, then run the program.
-// The channel is wide enough for a Loop Tile bracket; numbers 1-8 on the front lip mark the steps.
-pt_slots = 8; pt_pitch = 30; pt_in_w = 36; pt_floor = 2; pt_h = 6; pt_wall = 4; pt_lip = 12;
+// Program tray: arrow tiles and Loop Tiles line up left to right; steps 1-8 on the front lip.
+// 29 mm pitch keeps the tray at 240 mm, inside the P2S bed with room for a skirt.
+pt_slots = 8; pt_pitch = 29; pt_in_w = 36; pt_floor = 2; pt_h = 6; pt_wall = 4; pt_lip = 12;
 pt_in_l = pt_slots*pt_pitch;
-module program_tray() {
+module program_tray() difference() {
     ow = pt_wall + pt_in_w + pt_lip;
-    difference() {
-        translate([0, (pt_wall - pt_lip)/2, 0]) rbox(pt_in_l + 2*pt_wall, ow, pt_h, 4);
-        translate([0,0,pt_floor]) rbox(pt_in_l, pt_in_w, pt_h, 2);
-        for (i = [0:pt_slots-1])
-            translate([-pt_in_l/2 + (i + .5)*pt_pitch, -pt_in_w/2 - pt_lip/2, pt_h - .8])
-                linear_extrude(1) text(str(i+1), size=7, font=font, halign="center", valign="center");
-    }
+    translate([0, (pt_wall - pt_lip)/2, 0]) cbox(pt_in_l + 2*pt_wall, ow, pt_h, 4);
+    translate([0,0,pt_floor]) rbox(pt_in_l, pt_in_w, pt_h, 2);
+    for (i = [0:pt_slots-1]) translate([-pt_in_l/2 + (i + .5)*pt_pitch, -pt_in_w/2 - pt_lip/2, pt_h - .6])
+        linear_extrude(1) label(str(i+1), 7);
+    translate([0, (pt_wall - pt_lip)/2, 0]) brand_under(7);
 }
 function pt_x(i) = -pt_in_l/2 + (i + .5)*pt_pitch;
 
@@ -278,16 +303,14 @@ module scene_bot() {
         grid();
         translate([-2*cell, -2*cell, 0]) { start_tile(); translate([0,0,gt_t]) rotate([0,0,-90]) pawn(); }
         translate([0, 2*cell, 0]) end_tile();
+        translate([-1*cell, 0, 0]) wall_tile();
+        translate([1*cell, 1*cell, 0]) gem_tile();
     }
-    // program in the tray: forward, forward, left, [forward forward] x2 reaches the star
-    y = -86;
-    translate([0, y, 0]) {
-        color(cream) program_tray();
+    translate([0, -86, 0]) {
+        color(l_cream) program_tray();
         seq = [0,0,1];
-        for (i = [0:2])
-            translate([pt_x(i), 0, pt_floor]) arrow_tile(seq[i], cream, rainbow[[3,3,6][i]]);
-        lx = pt_x(3) - 15 + 52.5 + 1;     // bracket starts just after step 3
-        translate([lx, 0, pt_floor]) {
+        for (i = [0:2]) translate([pt_x(i), 0, pt_floor]) arrow_tile(seq[i]);
+        translate([pt_x(3) - 14.5 + 52.5 + 1, 0, pt_floor]) {
             loop_tile(2);
             for (i = [0:1]) translate([-14 + i*(tile+2) + 0.5, 0, 1.6]) arrow_tile(0);
         }
@@ -295,57 +318,60 @@ module scene_bot() {
 }
 
 // ---------------------------------------------------------------- If-Then Sorter
-// Tokens in 2 shapes x 2 colours, and two bins. A paper flowchart asks
-// "Is it round?" then "Is it blue?"; kids follow the arrows to the right bin.
 tok_t = 5;
-module token_round()  cylinder(d=24, h=tok_t);
-module token_square() rbox(22, 22, tok_t, 3);
-
-module bin(yes) {
-    difference() {
-        rbox(70, 50, 14, 6);
-        translate([0,0,2]) rbox(64, 44, 14, 4);
-    }
-    translate([0,-25.6,7]) rotate([90,0,0]) linear_extrude(1)
-        text(yes ? "YES" : "NO", size=7, font=font, halign="center", valign="center");
+module token_round()  hull() { cylinder(d=23.2, h=0.4); translate([0,0,0.4]) cylinder(d=24, h=tok_t - 1); cylinder(d=22.8, h=tok_t); }
+module token_square() cbox(22, 22, tok_t, 3);
+module bin(yes) difference() {
+    cbox(70, 50, 14, 6);
+    translate([0,0,2.4]) rbox(64, 44, 14, 4);
+    translate([0,-25 + 0.6,7.4]) rotate([90,0,0]) linear_extrude(1) label(yes ? "YES" : "NO", 7.5);
+    brand_under(5);
 }
-
 module scene_ifthen() {
-    // flowchart card
     color("#ffffff") translate([0,40,0]) rbox(150, 46, 1, 4);
-    color(sun) translate([0,48,1]) rotate([0,0,45]) linear_extrude(1) square(22, center=true);
-    color(ink) translate([0,48,2]) linear_extrude(.6) text("round?", size=5, font=font, halign="center", valign="center");
-    color(ink) translate([-45,26,1]) linear_extrude(.6) text("yes", size=6, font=font, halign="center");
-    color(ink) translate([45,26,1]) linear_extrude(.6) text("no", size=6, font=font, halign="center");
-    color(rainbow[5]) translate([-45,-20,0]) bin(true);
-    color(rainbow[0]) translate([45,-20,0]) bin(false);
-    // sorted and unsorted tokens
-    color("#3a86ff") translate([-56,-24,2]) token_round();
-    color("#f2c84b") translate([-32,-16,2]) token_round();
-    color("#f2c84b") translate([42,-20,2]) token_square();
-    color("#3a86ff") translate([0,-68,0]) token_square();
-    color("#f2c84b") translate([30,-70,0]) token_round();
-    color("#3a86ff") translate([-30,-72,0]) token_round();
+    color(l_yellow) translate([0,48,1]) rotate([0,0,45]) linear_extrude(1) rr2(22, 22, 2);
+    color(l_navy) translate([0,48,2]) linear_extrude(.6) label("round?", 5);
+    color(l_navy) translate([-45,28,1]) linear_extrude(.6) label("yes", 6);
+    color(l_navy) translate([45,28,1]) linear_extrude(.6) label("no", 6);
+    color(l_teal) translate([-45,-20,0]) bin(true);
+    color(l_coral) translate([45,-20,0]) bin(false);
+    color(l_navy) translate([-56,-24,2.4]) token_round();
+    color(l_yellow) translate([-32,-16,2.4]) token_round();
+    color(l_yellow) translate([42,-20,2.4]) token_square();
+    color(l_navy) translate([0,-68,0]) token_square();
+    color(l_yellow) translate([30,-70,0]) token_round();
+    color(l_navy) translate([-30,-72,0]) token_round();
 }
 
 // ---------------------------------------------------------------- Tower Puzzle
-// Move the whole stack to another peg, one disc at a time, never a big one on a small one.
-pz_gap = 62;
-module puzzle_base() {
-    rbox(3*pz_gap + 14, 56, 6, 6);
-    for (i = [-1:1]) translate([i*pz_gap, 0, 6]) cylinder(d=8, h=46);
+// Pegs are 10 mm thick with a fillet at the base and a rounded top.
+pz_gap = 62; pz_peg = 10; pz_hole = 11.6;
+module puzzle_base() difference() {
+    union() {
+        cbox(3*pz_gap + 14, 56, 6, 6);
+        for (i = [-1:1]) translate([i*pz_gap, 0, 5.9]) {
+            cylinder(d1=pz_peg + 6, d2=pz_peg, h=3);
+            cylinder(d=pz_peg, h=40);
+            translate([0,0,40]) scale([1,1,0.6]) sphere(d=pz_peg);
+        }
+    }
+    brand_under(6);
 }
 module disc(k) {
-    d = 22 + k*9;
-    difference() { cylinder(d=d, h=7, $fn=72); translate([0,0,-1]) cylinder(d=9.4, h=9); }
+    d = 24 + k*9;
+    difference() {
+        hull() { cylinder(d=d - 1.2, h=7, $fn=96); translate([0,0,0.6]) cylinder(d=d, h=5.8, $fn=96); }
+        translate([0,0,-1]) cylinder(d=pz_hole, h=9);
+        translate([0,0,-0.01]) cylinder(d1=pz_hole + 2, d2=pz_hole, h=1);       // chamfered hole
+        translate([0,0,6.01]) cylinder(d1=pz_hole, d2=pz_hole + 2, h=1);
+    }
 }
 module scene_puzzle() {
-    color(cream) puzzle_base();
-    // mid-game: discs 5,4 on peg A, 1 on peg B, 3,2 on peg C
+    color(l_cream) puzzle_base();
     pegs = [[5,4],[1],[3,2]];
+    cols = [l_coral, l_yellow, l_teal, l_orange, l_navy];
     for (p = [0:2]) for (j = [0:len(pegs[p])-1])
-        color(rainbow[[0,1,3,5,6][pegs[p][j]-1]])
-            translate([(p-1)*pz_gap, 0, 6 + j*7]) disc(pegs[p][j]);
+        color(cols[pegs[p][j]-1]) translate([(p-1)*pz_gap, 0, 8.2 + j*7]) disc(pegs[p][j]);
 }
 
 // ---------------------------------------------------------------- dispatch
@@ -360,10 +386,13 @@ if (part == "") {
 if (part == "flip_tile")    flip_tile(n);
 if (part == "flip_stand")   flip_stand();
 if (part == "cup")          translate([0,0,cup_h]) rotate([180,0,0]) cup(n);
+if (part == "guess_tray")   guess_tray();
 if (part == "half_tray")    half_tray();
 if (part == "pawn")         translate([0,0,rb_d/2]) rotate([90,0,0]) pawn();
 if (part == "start_tile")   start_tile();
 if (part == "end_tile")     end_tile();
+if (part == "wall_tile")    wall_tile();
+if (part == "gem_tile")     gem_tile();
 if (part == "arrow_tile")   arrow_tile(n);
 if (part == "loop_tile")    loop_tile(n);
 if (part == "grid")         translate([0,0,1.5]) grid();
