@@ -1,5 +1,7 @@
 # Swap Squad: a hands-on sorting kit
 
+> **⚠ WARNING: CHOKING HAZARD – Small parts. Not for children under 3 years.** For ages 6+, with adult supervision.
+
 Product #1 for Little Loops Lab. Eight number towers, a tray and a "swap window"
 for teaching bubble sort (and later merge sort) to kids aged 6–10, no screen needed.
 

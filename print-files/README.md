@@ -1,5 +1,7 @@
 # Little Loops Lab: print files
 
+> **⚠ WARNING: CHOKING HAZARD – Small parts. Not for children under 3 years.** For ages 6+, with adult supervision.
+
 One folder per toy, holding every STL file you need to print one set. Each folder has a
 README that says how many of each part to print and in which colour.
 

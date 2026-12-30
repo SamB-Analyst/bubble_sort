@@ -1,5 +1,7 @@
 # Little Loops Lab: kit concepts
 
+> **⚠ WARNING: CHOKING HAZARD – Small parts. Not for children under 3 years.** For ages 6+, with adult supervision.
+
 First-draft 3D models for the kits after Swap Squad. They're for pictures and
 test prints only: none has been printed, timed or weighed yet.
 

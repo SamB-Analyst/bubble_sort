@@ -1,5 +1,7 @@
 # Binary Flip Cards (binary numbers)
 
+> **⚠ WARNING: CHOKING HAZARD – Small parts. Not for children under 3 years.** For ages 6+, with adult supervision.
+
 Everything to print for one set.
 
 | File | How many | Colour |

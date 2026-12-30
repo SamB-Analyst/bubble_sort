@@ -197,15 +197,19 @@ module pawn_coral_front2d() {
     for (sx = [-1, 1]) translate([sx*4.4, sc_z - 1.5]) scale([1.3, 0.75]) circle(d=2.2);  // cheeks
     translate([3.8, 2.6]) circle(d=1.2);                                                  // second dot
 }
-// infinity loop: a lemniscate drawn with a 3.6 mm stroke. Stem 6 mm wide and antenna 5.5 mm
-// thick: a stress test of a 20 N push on a 3.8 x 4 mm stem failed (factor 1.5 of 2).
-lem_a = 8;
+// infinity loop: a lemniscate, one solid yellow piece with stem and cap (no colour seam through
+// it), sized to pass a 67 N push (ASTM F963 tension load, ages 3-8) at a factor of 2.15 of 2.
+lem_a = 10;     // lobe size: wider so the loop keeps open holes at the thicker stroke
+lem_w = 5;      // loop stroke: 3.6 mm reached only 1.97 of 2 at a 67 N push
 function lem(t) = let(s = sin(t), c = cos(t)) [lem_a*c/(1 + s*s), lem_a*s*c/(1 + s*s)];
 module lemniscate2d() for (i = [0:71]) hull() {
-    translate(lem(i*5)) circle(d=3.6, $fn=20);
-    translate(lem(i*5 + 5)) circle(d=3.6, $fn=20);
+    translate(lem(i*5)) circle(d=lem_w, $fn=20);
+    translate(lem(i*5 + 5)) circle(d=lem_w, $fn=20);
 }
 ant_z = rb_h + 10;      // centre of the loop
+ant_t = 9;              // antenna depth (front to back): 5.5 mm failed a 67 N push (factor 1.09 of 2)
+ant_s = 9;              // stem width (was 6)
+module lemniscate_at() translate([0, ant_z]) lemniscate2d();
 module back_slab(t) translate([0, -rb_d/2 + t, 0]) rotate([90,0,0]) linear_extrude(t) children();
 module ear3d(sx) translate([sx*(rb_w/2 + 1.1), -rb_d/2 + 11, rb_h/2]) rotate([90,0,0]) {
     linear_extrude(11) rr2(3.4, 11, 1.6);                                          // ear, from the back
@@ -215,14 +219,17 @@ module pawn_yellow() {
     ear3d(1);
     translate([0, rb_d/2, 0]) rotate([90,0,0]) linear_extrude(rb_d)            // cap, full depth
         polygon([[-5.5, rb_h - 0.6], [5.5, rb_h - 0.6], [4, rb_h + 2.4], [-4, rb_h + 2.4]]);
-    back_slab(5.5) translate([-3, rb_h + 2]) square([6, ant_z - rb_h - 2]);   // stem
-    back_slab(5.5) translate([0, ant_z]) intersection() { lemniscate2d(); translate([0, -10]) square([20, 20]); }
+    back_slab(ant_t) polygon([[-6.5, rb_h + 2], [6.5, rb_h + 2], [ant_s/2, rb_h + 5],    // stem, widened where it
+        [ant_s/2, ant_z], [-ant_s/2, ant_z], [-ant_s/2, rb_h + 5]]);                // meets the cap
+    back_slab(ant_t) lemniscate_at();                                           // whole loop, one solid colour
 }
 module pawn_coral() difference() {
     union() {
         on_front() pawn_coral_front2d();
         ear3d(-1);
-        back_slab(5.5) translate([0, ant_z]) intersection() { lemniscate2d(); translate([-20, -10]) square([20, 20]); }
+        // coral as a 1 mm layer on the front of the right-hand lobe only: no colour seam through the loop
+        translate([0, -rb_d/2 + ant_t + 1, 0]) rotate([90,0,0]) linear_extrude(1.01)
+            intersection() { offset(-0.6) lemniscate_at(); translate([-20, ant_z - 10]) square([19.4, 20]); }
     }
     pawn_yellow();
 }
@@ -274,10 +281,11 @@ module gem_tile() {         // collect it on the way
     colour_part("yellow", l_yellow) on_tile(1.6) gem2d();
 }
 
+grid_t = 2;     // mat thickness: 1.5 mm left only 0.9 mm under the lettering
 module grid(cells=5) {
     colour_part("base", l_cream) difference() {
-        translate([0,0,-1.5]) cbox(cells*cell + 6, cells*cell + 6, 1.5, 4, 0.4, 0.3);
-        translate([0,0,-1.5]) brand_under(6);
+        translate([0,0,-grid_t]) cbox(cells*cell + 6, cells*cell + 6, grid_t, 4, 0.4, 0.3);
+        translate([0,0,-grid_t]) brand_under(6);       // leaves 1.4 mm under the lettering
     }
     colour_part("navy", l_navy) translate([0,0,-0.01]) linear_extrude(0.6) for (i = [0:cells]) {
         translate([-cells*cell/2 + i*cell, 0]) square([1.2, cells*cell + 1.2], center=true);
@@ -347,7 +355,7 @@ module scene_ifthen() {
 // ---------------------------------------------------------------- Tower Puzzle
 // Pegs are 12 mm thick with a wide fillet at the base and a rounded top. A stress test of a
 // 30 N sideways pull on a 10 mm peg failed where the layers meet the fillet (factor 1.83 of 2).
-pz_gap = 62; pz_peg = 12; pz_hole = 13.6;
+pz_gap = 62; pz_peg = 15; pz_hole = 16.6;   // 12 mm pegs failed a 67 N sideways pull (factor 1.32 of 2)
 module puzzle_base() difference() {
     union() {
         cbox(3*pz_gap + 14, 56, 6, 6);
@@ -397,7 +405,7 @@ if (part == "wall_tile")    wall_tile();
 if (part == "gem_tile")     gem_tile();
 if (part == "arrow_tile")   arrow_tile(n);
 if (part == "loop_tile")    loop_tile(n);
-if (part == "grid")         translate([0,0,1.5]) grid();
+if (part == "grid")         translate([0,0,grid_t]) grid();
 if (part == "program_tray") program_tray();
 if (part == "token_round")  token_round();
 if (part == "token_square") token_square();

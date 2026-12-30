@@ -11,15 +11,15 @@ numbers marked *test* on the first prints.
 | Walls kids squeeze or lift (cups, bins) | 2 mm or more |
 | Other walls and floors | 1.6 mm or more |
 | Smallest printed feature (lines, dots, eye highlights) | 1 mm or more |
-| Uprights (pegs) | 12 mm or more across, with a wide fillet at the base (stress-tested) |
+| Uprights (pegs) | 15 mm or more across, with a wide fillet at the base (stress-tested at 67 N) |
 | Raised colour details | 0.8–1.6 mm tall |
 | Pressed-in details | 0.6 mm deep, never more than a third of the wall |
 | Thin parts that hang out (robot ears, antenna) | reach down to the print plate, so nothing is printed in mid-air |
 
 ## Kid-friendly
 
-- Ages 6+. Many parts fit the small-parts test cylinder, so every kit and listing says
-  "Not for children under 3: small parts". The checker lists those parts.
+- Ages 6+. Many parts fit the small-parts test cylinder, so every kit, README, listing and
+  package carries: "⚠ WARNING: CHOKING HAZARD – Small parts. Not for children under 3 years." The checker lists those parts.
 - No sharp edges: vertical corners rounded 2 mm or more, top edges chamfered 0.6 mm, bottom
   edges 0.4 mm (also stops "elephant's foot" on the first layer).
 - No sharp points: arrow tips, stars and gems are rounded 0.5–0.6 mm.
